@@ -37,6 +37,22 @@ export interface ApiUser {
     gstRegistered: boolean;
     gstin: string | null;
   };
+  buyerBillingProfile: BuyerBillingProfile | null;
+}
+
+export interface BuyerBillingProfile {
+  countryCode: 'IN';
+  stateCode: string | null;
+  hasGstin: boolean;
+  gstin: string | null;
+  gstinVerificationStatus: 'not_provided' | 'unverified' | 'verified' | 'failed' | 'expired';
+  legalName: string | null;
+  tradeName: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  postalCode: string | null;
+  verifiedAt: string | null;
 }
 
 export interface AuthPayload {

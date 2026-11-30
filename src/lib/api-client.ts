@@ -18,6 +18,7 @@ import type {
 } from '../types/account';
 import type {
   CheckoutItemType,
+  BuyerBillingDetails,
   CheckoutOrder,
   CheckoutPreview,
   DesignDownloadGrant,
@@ -223,11 +224,23 @@ const itemPayload = (type: CheckoutItemType, id: string) => {
 const purchasePath = (type: CheckoutItemType) =>
   type === 'design' ? 'designs' : type === 'folder' ? 'folders' : 'catalogs';
 
+const billingQuery = (billing: BuyerBillingDetails): Query => ({
+  'billingDetails[stateCode]': billing.stateCode,
+  'billingDetails[hasGstin]': billing.hasGstin,
+  'billingDetails[gstin]': billing.hasGstin ? billing.gstin : undefined,
+  'billingDetails[legalName]': billing.legalName || undefined,
+  'billingDetails[tradeName]': billing.hasGstin ? billing.tradeName || undefined : undefined,
+  'billingDetails[addressLine1]': billing.addressLine1 || undefined,
+  'billingDetails[addressLine2]': billing.addressLine2 || undefined,
+  'billingDetails[city]': billing.city || undefined,
+  'billingDetails[postalCode]': billing.postalCode || undefined,
+});
+
 export const commerceApi = {
-  checkoutPreview: (type: CheckoutItemType, id: string, buyerStateCode?: string, signal?: AbortSignal) =>
-    apiRequest<ApiEnvelope<CheckoutPreview>>('payments/checkout-preview', { query: { ...itemPayload(type, id), ...(buyerStateCode ? { buyerStateCode } : {}) }, signal, authenticated: true }),
-  createOrder: (type: CheckoutItemType, id: string, buyerStateCode?: string) =>
-    apiRequest<ApiEnvelope<CheckoutOrder>>('payments/orders', { method: 'POST', body: { ...itemPayload(type, id), ...(buyerStateCode ? { buyerStateCode } : {}) }, authenticated: true }),
+  checkoutPreview: (type: CheckoutItemType, id: string, billing: BuyerBillingDetails, signal?: AbortSignal) =>
+    apiRequest<ApiEnvelope<CheckoutPreview>>('payments/checkout-preview', { query: { ...itemPayload(type, id), ...billingQuery(billing) }, signal, authenticated: true }),
+  createOrder: (type: CheckoutItemType, id: string, billing: BuyerBillingDetails) =>
+    apiRequest<ApiEnvelope<CheckoutOrder>>('payments/orders', { method: 'POST', body: { ...itemPayload(type, id), billingDetails: billing }, authenticated: true }),
   verify: (type: CheckoutItemType, id: string, verification: PaymentVerification) =>
     apiRequest<ApiEnvelope<PurchaseStatus>>('payments/verify', { method: 'POST', body: { ...itemPayload(type, id), ...verification }, authenticated: true }),
   purchaseStatus: (type: CheckoutItemType, id: string, signal?: AbortSignal) =>

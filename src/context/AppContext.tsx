@@ -8,6 +8,7 @@ import type {
 import { accountApi, ApiError, authApi, sessionToken } from '../lib/api-client';
 import { normalizeAssetUrl } from '../lib/marketplace-mappers';
 import type { ApiPurchase, ApiUser, AuthResult } from '../types/account';
+import type { BuyerBillingProfile } from '../types/account';
 
 export interface ToastMessage {
   id: string;
@@ -34,6 +35,7 @@ export interface UserProfile {
   permissions: string[];
   taxStateCode: string;
   gstRegistered: boolean;
+  buyerBillingProfile: BuyerBillingProfile | null;
 }
 
 interface AppContextType {
@@ -65,6 +67,7 @@ const emptyUser: UserProfile = {
   id: '', name: '', email: '', phone: '', countryCode: '+91', avatar: '', role: 'buyer',
   machinePreferences: [], settlementMode: 'manual', isLoggedIn: false, bankAccount: '',
   companyName: '', gstNumber: '', location: '', permissions: [], taxStateCode: '', gstRegistered: false,
+  buyerBillingProfile: null,
 };
 
 const canUseSellerTools = (user: ApiUser) =>
@@ -87,6 +90,7 @@ const mapUser = (user: ApiUser): UserProfile => ({
   taxStateCode: user.taxProfile?.stateCode ?? '',
   gstRegistered: user.taxProfile?.gstRegistered ?? false,
   gstNumber: user.taxProfile?.gstin ?? '',
+  buyerBillingProfile: user.buyerBillingProfile ?? null,
 });
 
 const mapPurchase = (purchase: ApiPurchase): PurchaseRecord => ({

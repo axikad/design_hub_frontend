@@ -1,5 +1,18 @@
 export type CheckoutItemType = 'design' | 'folder' | 'catalog';
 
+export interface BuyerBillingDetails {
+  stateCode: string;
+  hasGstin: boolean;
+  gstin: string;
+  legalName: string;
+  tradeName: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  postalCode: string;
+  saveToProfile: boolean;
+}
+
 export interface CheckoutTaxLine {
   type?: 'cgst' | 'sgst' | 'igst';
   name?: string;
@@ -36,6 +49,12 @@ export interface CheckoutPreview {
   };
   totalPayablePaise: number;
   notice: string;
+  billingDetails?: Omit<BuyerBillingDetails, 'saveToProfile'> & {
+    countryCode: 'IN';
+    stateName: string | null;
+    gstinVerificationStatus: string;
+    capturedAt: string;
+  };
 }
 
 export interface CheckoutOrder {
@@ -49,6 +68,7 @@ export interface CheckoutOrder {
   environment: string;
   isRealMoney: boolean;
   buyerStateCode?: string | null;
+  billingDetails?: CheckoutPreview['billingDetails'];
   checkoutBreakdown: CheckoutPreview;
 }
 
