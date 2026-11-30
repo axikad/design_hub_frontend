@@ -4,9 +4,11 @@ import { Link, useParams } from 'react-router-dom';
 import { ProtectedDownloadButton } from '../components/common/ProtectedDownloadButton';
 import { useApp } from '../context/AppContext';
 import { indiaGstStates } from '../data/indiaGstStates';
-import { commerceApi, getErrorMessage } from '../lib/api-client';
+import { commerceApi, getErrorMessage, marketplaceApi } from '../lib/api-client';
+import { normalizeAssetUrl } from '../lib/marketplace-mappers';
 import { createRazorpay, loadRazorpay, type RazorpayFailureResponse, type RazorpaySuccessResponse } from '../lib/razorpay';
 import type { BuyerBillingDetails, CheckoutItemType, CheckoutPreview, PurchaseStatus } from '../types/commerce';
+import type { ApiDesign } from '../types/marketplace';
 
 type ScreenState = 'loading' | 'ready' | 'creating' | 'gateway' | 'verifying' | 'pending' | 'paid' | 'error';
 
@@ -43,6 +45,7 @@ export const CheckoutPage: React.FC = () => {
   const { user, showToast, refreshAccountData, refreshUser } = useApp();
   const [preview, setPreview] = useState<CheckoutPreview | null>(null);
   const [purchase, setPurchase] = useState<PurchaseStatus | null>(null);
+  const [design, setDesign] = useState<ApiDesign | null>(null);
   const [screen, setScreen] = useState<ScreenState>('loading');
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -67,6 +70,15 @@ export const CheckoutPage: React.FC = () => {
     activeRef.current = true;
     return () => { activeRef.current = false; };
   }, []);
+
+  useEffect(() => {
+    if (type !== 'design') { setDesign(null); return; }
+    const controller = new AbortController();
+    marketplaceApi.design(id, controller.signal).then((response) => {
+      if (!controller.signal.aborted) setDesign(response.data);
+    }).catch(() => undefined);
+    return () => controller.abort();
+  }, [id, type]);
 
   const applyStatus = useCallback(async (status: PurchaseStatus) => {
     if (!activeRef.current) return status;
@@ -211,18 +223,35 @@ export const CheckoutPage: React.FC = () => {
   if (!preview) return <main className="mx-auto min-h-[60vh] max-w-xl px-4 py-16"><div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center text-rose-900"><AlertCircle className="mx-auto h-9 w-9" /><h1 className="mt-4 font-serif text-2xl font-semibold">Checkout unavailable</h1><p className="mt-2 text-sm leading-6">{error || 'The server could not prepare this checkout.'}</p><div className="mt-6 flex justify-center gap-3"><Link to={backPath} className="rounded-lg border border-rose-300 px-4 py-2 text-sm font-semibold">Go back</Link><button type="button" onClick={() => setReloadKey((value) => value + 1)} className="rounded-lg bg-rose-900 px-4 py-2 text-sm font-semibold text-white">Try again</button></div></div></main>;
   const busy = ['creating', 'gateway', 'verifying', 'loading'].includes(screen);
 
-  return <main className="min-h-screen bg-[#FAF8F5] px-4 py-10 sm:px-6 lg:px-8"><div className="mx-auto max-w-4xl space-y-6">
+  return <main className="min-h-screen bg-[#FAF8F5] px-4 py-10 sm:px-6 lg:px-8"><div className="mx-auto max-w-6xl space-y-6">
     <Link to={backPath} className="inline-flex items-center gap-2 text-sm font-semibold text-stone-600 hover:text-stone-950"><ArrowLeft className="h-4 w-4" />Back to {type === 'design' ? 'design' : 'folder'}</Link>
     {preview.isTestMode && <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"><span className="inline-flex items-center gap-2"><Sparkles className="h-4 w-4" /><strong>Test mode:</strong> No real money will be transferred.</span><span className="w-fit rounded-full bg-amber-200 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">{preview.paymentEnvironment}</span></div>}
-    {screen === 'paid' ? <PaidCheckout type={type} id={id} preview={preview} purchase={purchase} /> : <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-800">Secure checkout</p><h1 className="mt-2 font-serif text-3xl font-semibold text-stone-950">Complete your purchase</h1></div><LockKeyhole className="h-6 w-6 text-emerald-700" /></div><div className="mt-7 rounded-xl border border-stone-200 bg-stone-50 p-5"><p className="text-xs uppercase tracking-wider text-stone-500">{preview.item.type}</p><h2 className="mt-2 font-serif text-xl font-semibold text-stone-950">{preview.item.name}</h2></div>
+    {screen === 'paid' ? <PaidCheckout type={type} id={id} preview={preview} purchase={purchase} /> : <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(22rem,0.85fr)]">
+      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-800">Secure checkout</p><h1 className="mt-2 font-serif text-3xl font-semibold text-stone-950">Complete your purchase</h1><p className="mt-2 text-sm text-stone-500">Review the design and confirm your billing details.</p></div><LockKeyhole className="h-6 w-6 text-emerald-700" /></div><CheckoutItemDetails preview={preview} design={design} />
         <BillingDetailsForm billing={billing} errors={billingErrors} disabled={busy} onChange={updateBilling} />
         {screen === 'pending' && <div className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950"><p className="flex items-center gap-2 font-semibold"><Clock3 className="h-4 w-4" />Payment confirmation is pending</p><p className="mt-1 text-xs leading-5 text-sky-800">Do not pay again yet. Ask the server to check Razorpay for the latest status.</p></div>}
         {error && <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><p className="flex items-center gap-2 font-semibold"><AlertCircle className="h-4 w-4" />Payment was not completed</p><p className="mt-1 text-xs leading-5">{error}</p></div>}
-        <div className="mt-6 space-y-3"><button type="button" onClick={() => void beginPayment()} disabled={busy || screen === 'pending'} className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 py-3.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60">{busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}{screen === 'creating' ? 'Creating secure order…' : screen === 'gateway' ? 'Razorpay is open…' : screen === 'verifying' ? 'Verifying payment…' : `Pay ${money(preview.totalPayablePaise, preview.currency)} with Razorpay`}</button>{screen === 'pending' && <button type="button" onClick={() => void reconcile()} className="flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-800"><RefreshCw className="h-4 w-4" />Check payment status</button>}{screen === 'error' && <button type="button" onClick={() => { setError(''); setScreen('ready'); }} className="w-full rounded-xl border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-800">Try checkout again</button>}</div><p className="mt-5 flex items-start gap-2 text-xs leading-5 text-stone-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />Your final amount and payment result come directly from the server and Razorpay. DesignHub never stores card or UPI credentials.</p></section>
-      <aside className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm"><h2 className="font-serif text-xl font-semibold text-stone-950">Order summary</h2>{preview.taxes.enabled && <p className="mt-2 text-[11px] text-stone-500">{preview.taxes.supplyType === 'intra_state' ? 'Same-state supply: CGST + SGST' : 'Interstate supply: IGST'}</p>}<dl className="mt-6 space-y-3 text-sm"><div className="flex justify-between gap-4 text-stone-600"><dt>{type === 'design' ? 'Design' : type === 'folder' ? 'Folder' : 'Catalog'} price</dt><dd className="font-mono text-stone-900">{money(preview.itemPricePaise, preview.currency)}</dd></div>{taxLines.map((line, index) => <div key={line.type ?? index} className="flex justify-between gap-4 text-stone-600"><dt>{line.label || line.name || `Tax ${index + 1}`}{typeof line.percent === 'number' ? ` (${line.percent}%)` : ''}</dt><dd className="font-mono text-stone-900">{money(line.amountPaise, preview.currency)}</dd></div>)}{preview.taxes.enabled && taxLines.length === 0 && <div className="flex justify-between gap-4 text-stone-600"><dt>India GST</dt><dd className="font-mono text-stone-900">{money(preview.taxes.totalPaise, preview.currency)}</dd></div>}{preview.buyerFee.enabled && <div className="flex justify-between gap-4 text-stone-600"><dt>Buyer fee</dt><dd className="font-mono text-stone-900">{money(preview.buyerFee.amountPaise, preview.currency)}</dd></div>}<div className="flex justify-between gap-4 border-t border-stone-200 pt-4 text-base font-bold text-stone-950"><dt>Total payable</dt><dd className="font-mono">{money(preview.totalPayablePaise, preview.currency)}</dd></div></dl><div className="mt-6 rounded-xl bg-stone-50 p-4 text-xs leading-5 text-stone-600">{preview.notice}</div></aside>
+      </section>
+      <aside className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm lg:sticky lg:top-24"><h2 className="font-serif text-2xl font-semibold text-stone-950">Order summary</h2><div className="mt-5 border-b border-stone-200 pb-5"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800">{preview.item.type}</p><p className="mt-1 font-serif text-lg font-semibold text-stone-950">{preview.item.name}</p>{design?.designFileTypeName && <p className="mt-1 text-xs text-stone-500">{design.designFileTypeName}{design.designFileExtension ? ` (.${design.designFileExtension.replace(/^\./, '')})` : ''}</p>}</div>{preview.taxes.enabled && <p className="mt-4 text-[11px] text-stone-500">{preview.taxes.supplyType === 'intra_state' ? 'Same-state supply: CGST + SGST' : 'Interstate supply: IGST'}</p>}<dl className="mt-5 space-y-3 text-sm"><div className="flex justify-between gap-4 text-stone-600"><dt>{type === 'design' ? 'Design' : type === 'folder' ? 'Folder' : 'Catalog'} price</dt><dd className="font-mono text-stone-900">{money(preview.itemPricePaise, preview.currency)}</dd></div>{taxLines.map((line, index) => <div key={line.type ?? index} className="flex justify-between gap-4 text-stone-600"><dt>{line.label || line.name || `Tax ${index + 1}`}{typeof line.percent === 'number' ? ` (${line.percent}%)` : ''}</dt><dd className="font-mono text-stone-900">{money(line.amountPaise, preview.currency)}</dd></div>)}{preview.taxes.enabled && taxLines.length === 0 && <div className="flex justify-between gap-4 text-stone-600"><dt>India GST</dt><dd className="font-mono text-stone-900">{money(preview.taxes.totalPaise, preview.currency)}</dd></div>}{preview.buyerFee.enabled && <div className="flex justify-between gap-4 text-stone-600"><dt>Buyer fee</dt><dd className="font-mono text-stone-900">{money(preview.buyerFee.amountPaise, preview.currency)}</dd></div>}<div className="flex justify-between gap-4 border-t border-stone-200 pt-4 text-lg font-bold text-stone-950"><dt>Total payable</dt><dd className="font-mono">{money(preview.totalPayablePaise, preview.currency)}</dd></div></dl><div className="mt-6 space-y-3"><button type="button" onClick={() => void beginPayment()} disabled={busy || screen === 'pending'} className="flex w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-5 py-4 text-sm font-semibold text-white transition hover:bg-amber-900 disabled:cursor-not-allowed disabled:opacity-60">{busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}{screen === 'creating' ? 'Creating secure order…' : screen === 'gateway' ? 'Razorpay is open…' : screen === 'verifying' ? 'Verifying payment…' : `Pay ${money(preview.totalPayablePaise, preview.currency)}`}</button>{screen === 'pending' && <button type="button" onClick={() => void reconcile()} className="flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-800"><RefreshCw className="h-4 w-4" />Check payment status</button>}{screen === 'error' && <button type="button" onClick={() => { setError(''); setScreen('ready'); }} className="w-full rounded-xl border border-stone-300 px-5 py-3 text-sm font-semibold text-stone-800">Try checkout again</button>}</div><p className="mt-4 flex items-start gap-2 text-xs leading-5 text-stone-500"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />Secure payment through Razorpay. Card and UPI credentials are never stored by DesignHub.</p><div className="mt-5 rounded-xl bg-stone-50 p-4 text-xs leading-5 text-stone-600">{preview.notice}</div></aside>
     </div>}
   </div></main>;
+};
+
+const CheckoutItemDetails: React.FC<{ preview: CheckoutPreview; design: ApiDesign | null }> = ({ preview, design }) => {
+  const image = normalizeAssetUrl(design?.images[0]?.thumbnailUri || design?.images[0]?.uri || design?.imageUri) ?? '';
+  const designTypeNames = design?.designTypes.map((item) => item.typeName || item.customTypeName).filter(Boolean).join(', ') || '';
+  const totalStitches = design?.designTypes.reduce((total, item) => total + (Number(item.details.stitchCount) || 0), 0) ?? 0;
+  const firstDetails = design?.designTypes[0]?.details;
+  const dimensions = firstDetails && (firstDetails.width || firstDetails.height)
+    ? [firstDetails.width ? `${firstDetails.width} mm W` : '', firstDetails.height ? `${firstDetails.height} mm H` : ''].filter(Boolean).join(' × ')
+    : design?.size;
+
+  return <section className="mt-7 overflow-hidden rounded-2xl border border-stone-200 bg-stone-50">
+    <div className="grid sm:grid-cols-[11rem_1fr]">
+      <div className="aspect-[4/3] bg-stone-100 sm:aspect-auto sm:min-h-44">{image ? <img src={image} alt={preview.item.name} className="h-full w-full object-cover" /> : <div className="flex h-full min-h-36 items-center justify-center text-xs text-stone-400">No preview image</div>}</div>
+      <div className="p-5"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800">{design?.categoryName || preview.item.type}</p><h2 className="mt-1 font-serif text-2xl font-semibold text-stone-950">{preview.item.name}</h2>{designTypeNames && <p className="mt-2 text-sm text-stone-600">{designTypeNames}</p>}<div className="mt-5 grid grid-cols-2 gap-3 text-xs"><div className="rounded-lg bg-white p-3"><span className="block text-stone-400">File format</span><strong className="mt-1 block text-stone-900">{design?.designFileTypeName || design?.designFileExtension?.toUpperCase() || 'Protected file'}</strong></div><div className="rounded-lg bg-white p-3"><span className="block text-stone-400">Stitches</span><strong className="mt-1 block text-stone-900">{totalStitches > 0 ? totalStitches.toLocaleString('en-IN') : 'See design details'}</strong></div>{dimensions && <div className="col-span-2 rounded-lg bg-white p-3"><span className="block text-stone-400">Dimensions</span><strong className="mt-1 block text-stone-900">{dimensions}</strong></div>}</div></div>
+    </div>
+  </section>;
 };
 
 type BillingFormProps = {
