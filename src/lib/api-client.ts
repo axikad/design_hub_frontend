@@ -226,7 +226,7 @@ const purchasePath = (type: CheckoutItemType) =>
 
 const billingQuery = (billing: BuyerBillingDetails): Query => ({
   'billingDetails[stateCode]': billing.stateCode,
-  'billingDetails[hasGstin]': billing.hasGstin,
+  'billingDetails[hasGstin]': billing.hasGstin ? 1 : 0,
   'billingDetails[gstin]': billing.hasGstin ? billing.gstin : undefined,
   'billingDetails[legalName]': billing.legalName || undefined,
   'billingDetails[tradeName]': billing.hasGstin ? billing.tradeName || undefined : undefined,
