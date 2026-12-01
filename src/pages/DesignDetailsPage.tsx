@@ -180,7 +180,7 @@ export const DesignDetailsPage: React.FC = () => {
           <Link to="/explore">Explore</Link>
           <span>/</span>
           <span className="truncate font-medium text-stone-900">
-            {design.title}
+            {design.displayName || design.title}
           </span>
         </div>
       </div>
@@ -391,7 +391,7 @@ export const DesignDetailsPage: React.FC = () => {
                 </div>
               </div>
               <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-stone-950">
-                {design.title}
+                {design.displayName || design.title}
               </h1>
               <dl className="mt-6 grid grid-cols-2 gap-4 rounded-xl bg-stone-50 p-4 text-xs">
                 <Spec label="Machine type" data={machineName} />

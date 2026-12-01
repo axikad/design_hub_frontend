@@ -369,6 +369,15 @@ export const CheckoutPage: React.FC = () => {
         ? `/catalogs/${id}`
         : `/collections/${id}`;
   const taxLines = useMemo(() => preview?.taxes.lines ?? [], [preview]);
+  const totalTaxPercent = useMemo(
+    () =>
+      taxLines.reduce(
+        (total, line) =>
+          total + (typeof line.percent === "number" ? line.percent : 0),
+        0,
+      ),
+    [taxLines],
+  );
   const updateBilling = (updates: Partial<BuyerBillingDetails>) => {
     if (
       updates.stateCode !== undefined &&
@@ -524,8 +533,8 @@ export const CheckoutPage: React.FC = () => {
               {preview.taxes.enabled && (
                 <p className="mt-4 text-[11px] text-stone-500">
                   {preview.taxes.supplyType === "intra_state"
-                    ? "Same-state supply: CGST + SGST"
-                    : "Interstate supply: IGST"}
+                    ? "Same-state supply"
+                    : "Interstate supply"}
                 </p>
               )}
               <dl className="mt-5 space-y-3 text-sm">
@@ -542,25 +551,11 @@ export const CheckoutPage: React.FC = () => {
                     {money(preview.itemPricePaise, preview.currency)}
                   </dd>
                 </div>
-                {taxLines.map((line, index) => (
-                  <div
-                    key={line.type ?? index}
-                    className="flex justify-between gap-4 text-stone-600"
-                  >
-                    <dt>
-                      {line.label || line.name || `Tax ${index + 1}`}
-                      {typeof line.percent === "number"
-                        ? ` (${line.percent}%)`
-                        : ""}
-                    </dt>
-                    <dd className="font-mono text-stone-900">
-                      {money(line.amountPaise, preview.currency)}
-                    </dd>
-                  </div>
-                ))}
-                {preview.taxes.enabled && taxLines.length === 0 && (
+                {preview.taxes.enabled && (
                   <div className="flex justify-between gap-4 text-stone-600">
-                    <dt>India GST</dt>
+                    <dt>
+                      GST{totalTaxPercent > 0 ? ` (${totalTaxPercent}%)` : ""}
+                    </dt>
                     <dd className="font-mono text-stone-900">
                       {money(preview.taxes.totalPaise, preview.currency)}
                     </dd>
