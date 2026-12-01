@@ -530,13 +530,6 @@ export const CheckoutPage: React.FC = () => {
                   </p>
                 )}
               </div>
-              {preview.taxes.enabled && (
-                <p className="mt-4 text-[11px] text-stone-500">
-                  {preview.taxes.supplyType === "intra_state"
-                    ? "Same-state supply"
-                    : "Interstate supply"}
-                </p>
-              )}
               <dl className="mt-5 space-y-3 text-sm">
                 <div className="flex justify-between gap-4 text-stone-600">
                   <dt>
@@ -624,9 +617,6 @@ export const CheckoutPage: React.FC = () => {
                 Secure payment through Razorpay. Card and UPI credentials are
                 never stored by DesignHub.
               </p>
-              <div className="mt-5 rounded-xl bg-stone-50 p-4 text-xs leading-5 text-stone-600">
-                {preview.notice}
-              </div>
             </aside>
           </div>
         )}
