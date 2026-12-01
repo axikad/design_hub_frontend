@@ -13,6 +13,7 @@ import type {
   AuthPayload,
   AuthResult,
   MachinePreferencePayload,
+  InvoiceDownloadGrant,
   PurchaseEnvelope,
   SavedDesignEnvelope,
 } from '../types/account';
@@ -212,6 +213,7 @@ export const accountApi = {
   saveDesign: (id: string) => apiRequest<ApiEnvelope<{ message: string }>>(`users/me/saved-designs/${encodeURIComponent(id)}`, { method: 'PUT', authenticated: true }),
   unsaveDesign: (id: string) => apiRequest<ApiEnvelope<{ message: string }>>(`users/me/saved-designs/${encodeURIComponent(id)}`, { method: 'DELETE', authenticated: true }),
   purchases: (query: Query = {}, signal?: AbortSignal) => apiRequest<PurchaseEnvelope>('users/me/purchases', { query, signal, authenticated: true }),
+  downloadInvoice: (id: string) => apiRequest<ApiEnvelope<InvoiceDownloadGrant>>(`users/me/invoices/${encodeURIComponent(id)}/download`, { method: 'POST', authenticated: true }),
   deleteAccount: () => apiRequest<ApiEnvelope<{ message: string }>>('users/me', { method: 'DELETE', body: { confirmation: 'DELETE' }, authenticated: true }),
 };
 

@@ -81,6 +81,20 @@ export interface ApiPurchase {
   currency: string;
   status: 'paid' | string;
   purchasedAt: string | null;
+  invoice: InvoiceSummary | null;
+}
+
+export interface InvoiceSummary {
+  id: string;
+  number: string;
+  status: 'generating' | 'issued' | 'failed' | string;
+  issuedAt: string | null;
+  downloadAvailable: boolean;
+}
+
+export interface InvoiceDownloadGrant {
+  url: string;
+  expiresAt: string;
 }
 
 export type SavedDesignEnvelope = PaginatedEnvelope<ApiDesign[]>;
