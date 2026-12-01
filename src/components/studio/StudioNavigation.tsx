@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FolderPlus, Folders, LayoutDashboard, Layers3, UploadCloud, Wallet } from 'lucide-react';
+import { FolderPlus, Folders, LayoutDashboard, Layers3, ShieldCheck, UploadCloud, Wallet } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { studioApi } from '../../lib/api-client';
@@ -13,15 +13,18 @@ export const StudioNavigation: React.FC = () => {
   const { pathname } = useLocation();
   const [designTotal, setDesignTotal] = useState<number | null>(null);
   const [folderTotal, setFolderTotal] = useState<number | null>(null);
+  const [canPublish, setCanPublish] = useState<boolean | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
       studioApi.myDesigns({ page: 1, per_page: 1 }, controller.signal),
       studioApi.myFolders({ page: 1, per_page: 1 }, controller.signal),
-    ]).then(([designResponse, folderResponse]) => {
+      studioApi.sellerKyc(controller.signal),
+    ]).then(([designResponse, folderResponse, kycResponse]) => {
       setDesignTotal(designResponse.meta.total);
       setFolderTotal(folderResponse.meta.total);
+      setCanPublish(kycResponse.data.capabilities.canPublish);
     }).catch(() => {
       // Page content handles API errors; navigation counts can safely remain hidden.
     });
@@ -41,11 +44,11 @@ export const StudioNavigation: React.FC = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to="/studio/collections?create=1" className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-700 bg-stone-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-300 hover:text-amber-200">
-              <FolderPlus className="h-4 w-4" /> Add folder
+            <Link to={canPublish === false ? '/studio/kyc' : '/studio/collections?create=1'} className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-700 bg-stone-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-300 hover:text-amber-200">
+              {canPublish === false ? <ShieldCheck className="h-4 w-4" /> : <FolderPlus className="h-4 w-4" />} {canPublish === false ? 'Complete KYC' : 'Add folder'}
             </Link>
-            <Link to="/studio/designs/new" className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-stone-950 hover:bg-amber-200">
-              <UploadCloud className="h-4 w-4" /> Add design
+            <Link to={canPublish === false ? '/studio/kyc' : '/studio/designs/new'} className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-stone-950 hover:bg-amber-200">
+              {canPublish === false ? <ShieldCheck className="h-4 w-4" /> : <UploadCloud className="h-4 w-4" />} {canPublish === false ? 'Verify to sell' : 'Add design'}
             </Link>
           </div>
         </div>
@@ -59,6 +62,7 @@ export const StudioNavigation: React.FC = () => {
             <Link to="/studio/collections" className={tabClass(pathname.startsWith('/studio/collections'))}><Folders className="h-4 w-4" /> Folders{folderTotal === null ? '' : ` (${folderTotal})`}</Link>
             <Link to="/studio/catalogs" className={tabClass(pathname.startsWith('/studio/catalogs'))}><Folders className="h-4 w-4" /> Catalogs</Link>
             <Link to="/studio/wallet" className={tabClass(pathname.startsWith('/studio/wallet'))}><Wallet className="h-4 w-4" /> Wallet</Link>
+            <Link to="/studio/kyc" className={tabClass(pathname.startsWith('/studio/kyc'))}><ShieldCheck className="h-4 w-4" /> Seller KYC</Link>
           </nav>
         </div>
       </div>

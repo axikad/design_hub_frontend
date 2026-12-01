@@ -128,3 +128,37 @@ export type DesignEnvelope = ApiEnvelope<ApiDesign>;
 export type FolderEnvelope = ApiEnvelope<ApiFolder>;
 export type MyCatalogsEnvelope = PaginatedEnvelope<ApiFolder[]>;
 export type CatalogEnvelope = ApiEnvelope<ApiFolder>;
+
+export type SellerKycStatus = 'not_started' | 'draft' | 'submitted' | 'under_review' | 'verified' | 'needs_action' | 'rejected' | 'suspended';
+export interface SellerKycDocument {
+  id: string;
+  type: string;
+  name: string;
+  mimeType: string;
+  sizeBytes: number;
+  status: string;
+  uploadedAt: string | null;
+}
+export interface SellerKycProfile {
+  status: SellerKycStatus;
+  reviewNote: string | null;
+  capabilities: { canCreateDraft: boolean; canPublish: boolean; canWithdraw: boolean; kycStatus: SellerKycStatus; nextAction: string | null };
+  sellerType: string | null;
+  legalName: string | null;
+  businessName: string | null;
+  panMasked: string | null;
+  birthOrIncorporationDate: string | null;
+  taxStateCode: string | null;
+  gstRegistered: boolean;
+  gstin: string | null;
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  postalCode: string | null;
+  bank: { accountHolderName: string | null; accountNumberMasked: string | null; ifscMasked: string | null; bankName: string | null; verificationStatus: string };
+  documents: SellerKycDocument[];
+  agreementAccepted: boolean;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+}
+export type SellerKycEnvelope = ApiEnvelope<SellerKycProfile>;

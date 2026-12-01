@@ -38,6 +38,8 @@ import type {
   MyCatalogsEnvelope,
   MyFoldersEnvelope,
   PricingPreview,
+  SellerKycEnvelope,
+  SellerKycDocument,
   UploadResult,
 } from '../types/studio';
 import type {
@@ -258,6 +260,16 @@ export const commerceApi = {
 };
 
 export const studioApi = {
+  sellerKyc: (signal?: AbortSignal) => apiRequest<SellerKycEnvelope>('seller/kyc', { signal, authenticated: true }),
+  updateSellerKyc: (body: Record<string, unknown>) => apiRequest<SellerKycEnvelope>('seller/kyc', { method: 'PUT', body, authenticated: true }),
+  submitSellerKyc: () => apiRequest<SellerKycEnvelope>('seller/kyc/submit', { method: 'POST', authenticated: true }),
+  uploadSellerKycDocument: (documentType: string, file: File) => {
+    const body = new FormData();
+    body.append('documentType', documentType);
+    body.append('file', file);
+    return apiRequest<ApiEnvelope<SellerKycDocument>>('seller/kyc/documents', { method: 'POST', body, authenticated: true });
+  },
+  deleteSellerKycDocument: (id: string) => apiRequest<ApiEnvelope<{ message: string }>>(`seller/kyc/documents/${encodeURIComponent(id)}`, { method: 'DELETE', authenticated: true }),
   designOptions: (signal?: AbortSignal) =>
     apiRequest<ApiEnvelope<DesignOptions>>('catalog/design-options', { signal, authenticated: true }),
   categoryTypes: (categoryId: string, signal?: AbortSignal) =>

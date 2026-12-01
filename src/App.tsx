@@ -31,6 +31,7 @@ const AddEditDesignPage = page(() => import('./pages/studio/AddEditDesignPage'),
 const MyCollectionsPage = page(() => import('./pages/studio/MyCollectionsPage'), 'MyCollectionsPage');
 const MyCatalogsPage = page(() => import('./pages/studio/MyCatalogsPage'), 'MyCatalogsPage');
 const SellerWalletPage = page(() => import('./pages/studio/SellerWalletPage'), 'SellerWalletPage');
+const SellerKycPage = page(() => import('./pages/studio/SellerKycPage'), 'SellerKycPage');
 const AboutPage = page(() => import('./pages/legal/LegalPages'), 'AboutPage');
 const TermsPage = page(() => import('./pages/legal/LegalPages'), 'TermsPage');
 const PrivacyPage = page(() => import('./pages/legal/LegalPages'), 'PrivacyPage');
@@ -52,6 +53,7 @@ const routeTitles: Record<string, string> = {
   '/studio/collections': 'My folders',
   '/studio/catalogs': 'My catalogs',
   '/studio/wallet': 'Wallet & settlements',
+  '/studio/kyc': 'Seller verification',
 };
 
 const RouteEffects = () => {
@@ -125,6 +127,7 @@ export default function App() {
               <Route path="/studio/collections" element={<RequireAccount seller><MyCollectionsPage /></RequireAccount>} />
               <Route path="/studio/catalogs" element={<RequireAccount seller><MyCatalogsPage /></RequireAccount>} />
               <Route path="/studio/wallet" element={<RequireAccount seller><SellerWalletPage /></RequireAccount>} />
+              <Route path="/studio/kyc" element={<RequireAccount seller><SellerKycPage /></RequireAccount>} />
 
               {/* Settings, Legal & Support */}
               <Route path="/settings" element={<RequireAccount><Navigate to="/account?tab=security" replace /></RequireAccount>} />
