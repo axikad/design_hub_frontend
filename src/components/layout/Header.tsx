@@ -45,9 +45,9 @@ export const Header: React.FC = () => {
 
   const active = (path: string) => location.pathname === path || (path !== '/' && location.pathname.startsWith(path));
   const navClass = (path: string) =>
-    `inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 ${active(path)
-      ? 'border-stone-950 bg-stone-950 text-white shadow-sm'
-      : 'border-transparent text-stone-600 hover:border-stone-200 hover:bg-white hover:text-stone-950'}`;
+    `inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 ${active(path)
+      ? 'border-stone-950 bg-stone-950 text-white'
+      : 'border-stone-200 bg-white text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-950'}`;
 
   return (
     <>
