@@ -892,7 +892,7 @@ export const AddEditDesignPage: React.FC = () => {
                     index={index}
                     value={variant}
                     config={config}
-                    extractionEnabled={options.machineScreenExtractionEnabled}
+                    extractionEnabled={options.machineScreenExtractionEnabled !== false}
                     error={firstError(`designTypes.${index}`)}
                     extracting={extractingVariantKey === variant.key}
                     extractionError={extractionErrors[variant.key]}
