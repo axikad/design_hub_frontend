@@ -1621,7 +1621,6 @@ const VariantCard = ({
                           : "Select image"}
                         <input
                           type="file"
-                          accept="image/*"
                           required={!value.existingImage}
                           onChange={(event) =>
                             onChange({
