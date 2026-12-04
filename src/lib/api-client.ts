@@ -5,6 +5,7 @@ import type {
   ApiHomeData,
   ApiImageSearchData,
   BrowseFilters,
+  MachineScreenExtractionResponse,
   PaginatedEnvelope,
 } from '../types/marketplace';
 import type {
@@ -290,6 +291,11 @@ export const studioApi = {
     const body = new FormData();
     body.append('file', file);
     return apiRequest<ApiEnvelope<UploadResult>>('uploads', { method: 'POST', body, authenticated: true });
+  },
+  extractMachineScreen: (file: File) => {
+    const body = new FormData();
+    body.append('machineScreen', file);
+    return apiRequest<MachineScreenExtractionResponse>('designs/extract-machine-screen', { method: 'POST', body, authenticated: true });
   },
   pricingPreview: (pricePaise: number, signal?: AbortSignal) =>
     apiRequest<ApiEnvelope<PricingPreview>>('seller/pricing-preview', { query: { pricePaise }, signal, authenticated: true }),

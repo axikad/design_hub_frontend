@@ -1,3 +1,35 @@
+export interface MachineScreenValues {
+  designName: string | null;
+  fileExtension: string | null;
+  currentStitchCount: number | null;
+  totalStitchCount: number | null;
+  colorCount: number | null;
+  currentColorNumber: number | null;
+  currentColorName: string | null;
+  rpm: number | null;
+  xPositionMm: number | null;
+  yPositionMm: number | null;
+  frameNumber: number | null;
+  widthMm: number | null;
+  heightMm: number | null;
+  rawVisibleText: string;
+  warnings: string[];
+  confidence: number;
+}
+
+export interface MachineScreenData {
+  model: string;
+  sourceFileName: string | null;
+  extractedAt: string;
+  values: MachineScreenValues;
+}
+
+export interface MachineScreenExtractionResponse {
+  file: { name: string; mimeType: string; sizeBytes: number };
+  model: string;
+  extraction: MachineScreenValues;
+}
+
 export interface ApiImage {
   name: string;
   uri: string;
@@ -9,6 +41,7 @@ export interface ApiImage {
 
 export interface ApiDesignTypeDetails {
   image: Pick<ApiImage, "name" | "uri" | "thumbnailUri"> | null;
+  machineScreenData: MachineScreenData | null;
   nameOrNumber: string | null;
   stitchCount: number;
   needle: number;

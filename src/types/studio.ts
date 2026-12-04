@@ -78,6 +78,7 @@ export interface DesignOptionItem {
 }
 
 export interface DesignOptions {
+  machineScreenExtractionEnabled: boolean;
   machines: DesignOptionMachine[];
   machineTypes: DesignOptionItem[];
   categories: DesignOptionItem[];
