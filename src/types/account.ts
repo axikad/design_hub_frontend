@@ -21,6 +21,10 @@ export interface ApiUser {
   avatarUri: string | null;
   countryCode: string | null;
   mobileNumber: string | null;
+  referral: {
+    code: string | null;
+    referredBy: { id: string; name: string | null } | null;
+  };
   role: AccountRole | null;
   permissions: string[];
   machineFilteringActive: boolean;
@@ -61,6 +65,7 @@ export interface AuthPayload {
   countryCode: string;
   mobileNumber: string;
   machineIds?: string[];
+  referralCode?: string;
 }
 
 export interface AuthResult {

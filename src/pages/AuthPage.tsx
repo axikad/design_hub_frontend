@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronLeft, Cpu, Loader2, Phone, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, Cpu, Loader2, Phone, RotateCcw, ShieldCheck, UserPlus } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, authApi } from '../lib/api-client';
 import type { AccountMachine, AuthPayload } from '../types/account';
@@ -21,6 +21,7 @@ export const AuthPage: React.FC = () => {
   const [countryCode, setCountryCode] = useState('+91');
   const [mobileNumber, setMobileNumber] = useState('');
   const [name, setName] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [machines, setMachines] = useState<AccountMachine[]>([]);
   const [machineIds, setMachineIds] = useState<string[]>([]);
   const [code, setCode] = useState('');
@@ -54,7 +55,10 @@ export const AuthPage: React.FC = () => {
     name: mode === 'register' ? name.trim() : null,
     countryCode,
     mobileNumber: mobileNumber.replace(/\D/g, ''),
-    ...(mode === 'register' ? { machineIds } : {}),
+    ...(mode === 'register' ? {
+      machineIds,
+      ...(referralCode.trim() ? { referralCode: referralCode.replace(/\D/g, '') } : {}),
+    } : {}),
   });
 
   const reportError = (requestError: unknown) => {
@@ -132,6 +136,8 @@ export const AuthPage: React.FC = () => {
             {mode === 'register' && <label className="block text-sm font-semibold text-stone-700">Name or studio name<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className="mt-1.5 w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-3 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/20" placeholder="Your name" />{fieldError('name') && <span className="mt-1 block text-xs text-rose-700">{fieldError('name')}</span>}</label>}
 
             <label className="block text-sm font-semibold text-stone-700">Mobile number<div className="mt-1.5 flex gap-2"><select value={countryCode} onChange={(event) => setCountryCode(event.target.value)} className="w-28 rounded-xl border border-stone-300 bg-stone-50 px-2 py-3 text-sm"><option value="+91">India +91</option><option value="+1">USA +1</option><option value="+44">UK +44</option><option value="+971">UAE +971</option><option value="+880">BD +880</option></select><div className="relative min-w-0 flex-1"><Phone className="absolute left-3 top-3.5 h-4 w-4 text-stone-400" /><input value={mobileNumber} onChange={(event) => setMobileNumber(event.target.value)} inputMode="tel" autoComplete="tel-national" className="w-full rounded-xl border border-stone-300 bg-stone-50 py-3 pl-10 pr-3 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/20" placeholder="9876543210" /></div></div>{fieldError('mobileNumber') && <span className="mt-1 block text-xs text-rose-700">{fieldError('mobileNumber')}</span>}</label>
+
+            {mode === 'register' && <label className="block text-sm font-semibold text-stone-700">Referral mobile number <span className="font-normal text-stone-400">(optional)</span><div className="relative mt-1.5"><UserPlus className="absolute left-3 top-3.5 h-4 w-4 text-stone-400" /><input value={referralCode} onChange={(event) => setReferralCode(event.target.value)} inputMode="tel" autoComplete="off" className="w-full rounded-xl border border-stone-300 bg-stone-50 py-3 pl-10 pr-3 text-sm outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-700/20" placeholder="Mobile number of the person who invited you" /></div><span className="mt-1 block text-xs font-normal text-stone-500">Leave blank if nobody referred you.</span>{fieldError('referralCode') && <span className="mt-1 block text-xs text-rose-700">{fieldError('referralCode')}</span>}</label>}
 
             {mode === 'register' && <fieldset><legend className="text-sm font-semibold text-stone-700">Machines you work with</legend><p className="mt-1 text-xs text-stone-500">Select at least one. This controls your marketplace catalog.</p>{loadingMachines ? <div className="mt-3 flex items-center gap-2 text-sm text-stone-500"><Loader2 className="h-4 w-4 animate-spin" />Loading machines…</div> : <div className="mt-3 grid max-h-56 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">{machines.map((machine) => { const selected = machineIds.includes(machine.id); return <button key={machine.id} type="button" onClick={() => setMachineIds((previous) => selected ? previous.filter((id) => id !== machine.id) : [...previous, machine.id])} className={`flex items-center justify-between rounded-xl border p-3 text-left text-xs font-semibold ${selected ? 'border-amber-400 bg-amber-50 text-amber-950' : 'border-stone-200 bg-stone-50 text-stone-700'}`}><span className="flex items-center gap-2"><Cpu className="h-4 w-4" />{machine.name}</span>{selected && <Check className="h-4 w-4" />}</button>; })}</div>}{fieldError('machineIds') && <span className="mt-2 block text-xs text-rose-700">{fieldError('machineIds')}</span>}</fieldset>}
 
