@@ -70,6 +70,7 @@ export interface SellerEarning {
 export interface SellerTransaction {
   id: string;
   earningId: string | null;
+  referralRewardId?: string | null;
   withdrawalId: string | null;
   type: string;
   balanceBucket: BalanceBucket;
