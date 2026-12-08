@@ -143,6 +143,7 @@ export interface SellerKycDocument {
 export interface SellerKycProfile {
   status: SellerKycStatus;
   reviewNote: string | null;
+  sectionReviews: Record<'identity' | 'address' | 'bank' | 'gst', { status: 'pending' | 'approved' | 'needs_action'; note: string | null; reviewedAt: string | null }>;
   capabilities: { canCreateDraft: boolean; canPublish: boolean; canWithdraw: boolean; kycStatus: SellerKycStatus; nextAction: string | null };
   sellerType: string | null;
   legalName: string | null;
