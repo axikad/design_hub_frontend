@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { FolderPlus, Folders, LayoutDashboard, Layers3, ShieldCheck, UploadCloud, Wallet } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { studioApi } from '../../lib/api-client';
+import { KycRequiredDialog } from './KycRequiredDialog';
+import { useKycCreationGate } from '../../hooks/useKycCreationGate';
 
 const tabClass = (active: boolean) => `inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${active
   ? 'bg-stone-950 text-white'
@@ -11,20 +13,19 @@ const tabClass = (active: boolean) => `inline-flex shrink-0 items-center gap-2 r
 export const StudioNavigation: React.FC = () => {
   const { user } = useApp();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { dialogOpen, closeDialog, requireVerifiedKyc } = useKycCreationGate();
   const [designTotal, setDesignTotal] = useState<number | null>(null);
   const [folderTotal, setFolderTotal] = useState<number | null>(null);
-  const [canPublish, setCanPublish] = useState<boolean | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
       studioApi.myDesigns({ page: 1, per_page: 1 }, controller.signal),
       studioApi.myFolders({ page: 1, per_page: 1 }, controller.signal),
-      studioApi.sellerKyc(controller.signal),
-    ]).then(([designResponse, folderResponse, kycResponse]) => {
+    ]).then(([designResponse, folderResponse]) => {
       setDesignTotal(designResponse.meta.total);
       setFolderTotal(folderResponse.meta.total);
-      setCanPublish(kycResponse.data.capabilities.canPublish);
     }).catch(() => {
       // Page content handles API errors; navigation counts can safely remain hidden.
     });
@@ -44,12 +45,12 @@ export const StudioNavigation: React.FC = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link to={canPublish === false ? '/studio/kyc' : '/studio/collections?create=1'} className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-700 bg-stone-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-300 hover:text-amber-200">
-              {canPublish === false ? <ShieldCheck className="h-4 w-4" /> : <FolderPlus className="h-4 w-4" />} {canPublish === false ? 'Complete KYC' : 'Add folder'}
-            </Link>
-            <Link to={canPublish === false ? '/studio/kyc' : '/studio/designs/new'} className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-stone-950 hover:bg-amber-200">
-              {canPublish === false ? <ShieldCheck className="h-4 w-4" /> : <UploadCloud className="h-4 w-4" />} {canPublish === false ? 'Verify to sell' : 'Add design'}
-            </Link>
+            <button type="button" onClick={() => requireVerifiedKyc(() => navigate('/studio/collections?create=1'))} className="inline-flex items-center justify-center gap-2 rounded-xl border border-stone-700 bg-stone-900 px-4 py-3 text-sm font-bold text-white hover:border-amber-300 hover:text-amber-200">
+              <FolderPlus className="h-4 w-4" /> Add folder
+            </button>
+            <button type="button" onClick={() => requireVerifiedKyc(() => navigate('/studio/designs/new'))} className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-bold text-stone-950 hover:bg-amber-200">
+              <UploadCloud className="h-4 w-4" /> Add design
+            </button>
           </div>
         </div>
       </section>
@@ -66,6 +67,7 @@ export const StudioNavigation: React.FC = () => {
           </nav>
         </div>
       </div>
+      <KycRequiredDialog open={dialogOpen} onClose={closeDialog} />
     </>
   );
 };

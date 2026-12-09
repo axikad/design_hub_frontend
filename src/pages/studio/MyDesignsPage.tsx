@@ -4,7 +4,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ConfirmationDialog } from '../../components/common/ConfirmationDialog';
 import { EmptyState } from '../../components/common/EmptyState';
 import { StudioNavigation } from '../../components/studio/StudioNavigation';
+import { KycRequiredDialog } from '../../components/studio/KycRequiredDialog';
 import { useApp } from '../../context/AppContext';
+import { useKycCreationGate } from '../../hooks/useKycCreationGate';
 import { ApiError, getErrorMessage, studioApi } from '../../lib/api-client';
 import type { ApiDesign, PaginationMeta } from '../../types/marketplace';
 
@@ -16,6 +18,7 @@ const displayDate = (value: string | null) => value
 export const MyDesignsPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useApp();
+  const { dialogOpen, closeDialog, requireVerifiedKyc } = useKycCreationGate();
   const [designs, setDesigns] = useState<ApiDesign[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [page, setPage] = useState(1);
@@ -80,6 +83,7 @@ export const MyDesignsPage: React.FC = () => {
         onCancel={() => !deleting && setDesignToDelete(null)}
         onConfirm={() => void confirmDelete()}
       />
+      <KycRequiredDialog open={dialogOpen} onClose={closeDialog} />
 
       <StudioNavigation />
 
@@ -98,7 +102,7 @@ export const MyDesignsPage: React.FC = () => {
         {loading ? (
           <div className="flex min-h-64 items-center justify-center rounded-2xl border border-stone-200 bg-white text-stone-500"><LoaderCircle className="mr-2 h-5 w-5 animate-spin" /> Loading your designs…</div>
         ) : designs.length === 0 ? (
-          <EmptyState icon={Layers} title={appliedSearch ? 'No matching designs' : 'Your studio is ready'} description={appliedSearch ? 'Try a different title.' : 'Add your first design to publish it in the marketplace.'} actionLabel="Add design" onAction={() => navigate('/studio/designs/new')} />
+          <EmptyState icon={Layers} title={appliedSearch ? 'No matching designs' : 'Your studio is ready'} description={appliedSearch ? 'Try a different title.' : 'Add your first design to publish it in the marketplace.'} actionLabel="Add design" onAction={() => requireVerifiedKyc(() => navigate('/studio/designs/new'))} />
         ) : (
           <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
             <div className="overflow-x-auto">

@@ -10,6 +10,7 @@ import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { ToastContainer } from './components/common/ToastContainer';
+import { VerifiedKycRoute } from './components/studio/VerifiedKycRoute';
 
 const page = <T extends Record<string, React.ComponentType>>(load: () => Promise<T>, name: keyof T) =>
   lazy(async () => ({ default: (await load())[name] }));
@@ -122,7 +123,7 @@ export default function App() {
               {/* Seller Studio */}
               <Route path="/studio" element={<RequireAccount seller><StudioDashboardPage /></RequireAccount>} />
               <Route path="/studio/designs" element={<RequireAccount seller><MyDesignsPage /></RequireAccount>} />
-              <Route path="/studio/designs/new" element={<RequireAccount seller><AddEditDesignPage /></RequireAccount>} />
+              <Route path="/studio/designs/new" element={<RequireAccount seller><VerifiedKycRoute><AddEditDesignPage /></VerifiedKycRoute></RequireAccount>} />
               <Route path="/studio/designs/edit/:id" element={<RequireAccount seller><AddEditDesignPage /></RequireAccount>} />
               <Route path="/studio/collections" element={<RequireAccount seller><MyCollectionsPage /></RequireAccount>} />
               <Route path="/studio/catalogs" element={<RequireAccount seller><MyCatalogsPage /></RequireAccount>} />
