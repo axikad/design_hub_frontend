@@ -27,7 +27,8 @@ export const SellerKycPage: React.FC = () => {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const locked = profile ? ['submitted', 'under_review', 'suspended'].includes(profile.status) : false;
+  const approved = profile ? ['verified', 'approved'].includes(profile.status) : false;
+  const locked = profile ? ['submitted', 'under_review', 'verified', 'approved', 'suspended'].includes(profile.status) : false;
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((current) => ({ ...current, [key]: value }));
   const hydrate = (data: SellerKycProfile) => {
     setProfile(data);
@@ -44,7 +45,7 @@ export const SellerKycPage: React.FC = () => {
 
   return <div className="min-h-screen bg-[#FAF8F5]"><StudioNavigation /><main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
     {loading ? <div className="flex min-h-72 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-amber-800" /></div> : profile && <>
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-800">Seller verification</p><h1 className="mt-2 font-serif text-3xl font-semibold text-stone-950">Complete your KYC</h1><p className="mt-2 max-w-2xl text-sm text-stone-600">Complete one simple step at a time. GST registration is optional.</p></div><span className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${profile.status === 'verified' ? 'bg-emerald-100 text-emerald-800' : profile.status === 'under_review' ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-700'}`}>{profile.status === 'verified' ? <CheckCircle2 className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}{pretty(profile.status)}</span></div>
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-800">Seller verification</p><h1 className="mt-2 font-serif text-3xl font-semibold text-stone-950">{approved ? 'Your approved KYC' : 'Complete your KYC'}</h1><p className="mt-2 max-w-2xl text-sm text-stone-600">{approved ? 'Your approved information is locked. Contact support if any detail needs to be changed.' : 'Complete one simple step at a time. GST registration is optional.'}</p></div><span className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${approved ? 'bg-emerald-100 text-emerald-800' : profile.status === 'under_review' ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-700'}`}>{approved ? <CheckCircle2 className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}{pretty(profile.status)}</span></div>
       {profile.reviewNote && <div className="mb-6 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /><div><strong>Review note</strong><p className="mt-1">{profile.reviewNote}</p></div></div>}
 
       <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
@@ -67,7 +68,7 @@ export const SellerKycPage: React.FC = () => {
           <DocumentUpload label="Bank proof *" description="Upload the passbook front page or a cancelled cheque showing the account details." type="bank_proof" documents={profile.documents} disabled={locked || saving} onUpload={upload} onRemove={remove} />
           {form.gstRegistered && <DocumentUpload label="GST certificate (optional)" description="Upload the GST registration certificate if available." type="gst_certificate" documents={profile.documents} disabled={locked || saving} onUpload={upload} onRemove={remove} />}
           {!locked && <label className="mt-6 flex items-start gap-3 rounded-xl border border-stone-200 p-4 text-sm text-stone-700"><input type="checkbox" checked={form.agreementAccepted} onChange={(e) => set('agreementAccepted', e.target.checked)} className="mt-1 h-4 w-4" /><span><strong className="block text-stone-950">Seller declaration *</strong>I confirm these details and documents belong to me or my business and may be reviewed for marketplace onboarding.</span></label>}
-          {locked && <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Review in progress</strong><p className="mt-1">Your details are locked while the admin team reviews them.</p></div>}
+          {locked && (approved ? <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"><strong>KYC approved</strong><p className="mt-1">These verified details cannot be edited. Contact support if you need to request a change.</p></div> : <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Review in progress</strong><p className="mt-1">Your details are locked while the admin team reviews them.</p></div>)}
         </SectionCard>}
       </div>
 
