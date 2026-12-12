@@ -157,7 +157,7 @@ export interface SellerKycProfile {
   addressLine2: string | null;
   city: string | null;
   postalCode: string | null;
-  bank: { accountHolderName: string | null; accountNumberMasked: string | null; ifscMasked: string | null; bankName: string | null; verificationStatus: string };
+  bank: { accountHolderName: string | null; accountNumberMasked: string | null; ifscMasked: string | null; bankName: string | null; upiId: string | null; verificationStatus: string };
   documents: SellerKycDocument[];
   agreementAccepted: boolean;
   submittedAt: string | null;
