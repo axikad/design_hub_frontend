@@ -28,7 +28,7 @@ export const Footer: React.FC = () => (
 
       <div>
         <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Support</h2>
-        <nav className="mt-4 flex flex-col gap-3"><Link className={linkClass} to="/help">Help centre</Link><Link className={linkClass} to="/contact">Contact</Link><Link className={linkClass} to="/terms">Terms</Link><Link className={linkClass} to="/privacy">Privacy</Link></nav>
+        <nav className="mt-4 flex flex-col gap-3"><Link className={linkClass} to="/about">About us</Link><Link className={linkClass} to="/help">Help centre</Link><Link className={linkClass} to="/contact">Contact</Link><Link className={linkClass} to="/terms">Terms & conditions</Link><Link className={linkClass} to="/privacy">Privacy policy</Link><Link className={linkClass} to="/refund">Refund policy</Link><Link className={linkClass} to="/cancellation">Cancellation policy</Link></nav>
       </div>
     </div>
 

@@ -37,6 +37,7 @@ const AboutPage = page(() => import('./pages/legal/LegalPages'), 'AboutPage');
 const TermsPage = page(() => import('./pages/legal/LegalPages'), 'TermsPage');
 const PrivacyPage = page(() => import('./pages/legal/LegalPages'), 'PrivacyPage');
 const RefundPage = page(() => import('./pages/legal/LegalPages'), 'RefundPage');
+const CancellationPage = page(() => import('./pages/legal/LegalPages'), 'CancellationPage');
 const HelpCenterPage = page(() => import('./pages/legal/LegalPages'), 'HelpCenterPage');
 const ContactPage = page(() => import('./pages/legal/LegalPages'), 'ContactPage');
 const NotFoundPage = page(() => import('./pages/legal/LegalPages'), 'NotFoundPage');
@@ -55,6 +56,11 @@ const routeTitles: Record<string, string> = {
   '/studio/catalogs': 'My catalogs',
   '/studio/wallet': 'Wallet & settlements',
   '/studio/kyc': 'Seller verification',
+  '/about': 'About us',
+  '/terms': 'Terms and conditions',
+  '/privacy': 'Privacy policy',
+  '/refund': 'Refund policy',
+  '/cancellation': 'Cancellation policy',
 };
 
 const RouteEffects = () => {
@@ -136,6 +142,7 @@ export default function App() {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/refund" element={<RefundPage />} />
+              <Route path="/cancellation" element={<CancellationPage />} />
               <Route path="/help" element={<HelpCenterPage />} />
               <Route path="/contact" element={<ContactPage />} />
 
