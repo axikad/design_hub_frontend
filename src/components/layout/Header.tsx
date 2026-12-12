@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Heart, LogOut, Menu, Search, ShoppingBag, Store, User, X } from 'lucide-react';
+import { Heart, LogOut, Menu, Moon, Search, ShoppingBag, Store, Sun, User, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { useTheme } from '../../context/ThemeContext';
 
 export const Header: React.FC = () => {
   const { user, savedDesignIds, purchases, logout, searchQuery, setSearchQuery } = useApp();
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -51,7 +53,7 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-[#FAF8F5]/95 backdrop-blur-lg">
+      <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-[#FAF8F5]/95 backdrop-blur-lg dark:border-stone-800 dark:bg-stone-950/95">
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-4">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-950 font-serif text-lg font-bold text-amber-300">T</span>
@@ -69,6 +71,9 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-2">
+            <button type="button" onClick={toggleTheme} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-600 transition hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-amber-600 dark:hover:bg-stone-800 dark:hover:text-amber-300" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <button type="button" onClick={() => setSearchOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-sm text-stone-600 transition hover:border-stone-300 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700" aria-label="Search designs">
               <Search className="h-4 w-4" />
               <span className="hidden md:inline">Search</span>

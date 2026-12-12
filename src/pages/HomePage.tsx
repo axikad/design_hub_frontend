@@ -100,7 +100,7 @@ export const HomePage: React.FC = () => {
   return (
     <main className="min-h-screen bg-[#FAF8F5]">
       <SearchByImageModal isOpen={imageSearchOpen} onClose={() => setImageSearchOpen(false)} />
-      <section className="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-b from-[#F5F2EB] to-[#FAF8F5] py-12 lg:py-20">
+      <section className="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-b from-[#F5F2EB] to-[#FAF8F5] py-12 dark:from-stone-950 dark:to-stone-900 lg:py-20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-6 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-amber-900/90">
