@@ -61,6 +61,7 @@ export interface BuyerBillingProfile {
 
 export interface AuthPayload {
   flow: 'login' | 'register';
+  clientType?: 'mobile' | 'web';
   name?: string | null;
   countryCode: string;
   mobileNumber: string;

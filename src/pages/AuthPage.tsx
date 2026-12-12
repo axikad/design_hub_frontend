@@ -52,6 +52,7 @@ export const AuthPage: React.FC = () => {
 
   const payload = (): AuthPayload => ({
     flow: mode,
+    clientType: 'web',
     name: mode === 'register' ? name.trim() : null,
     countryCode,
     mobileNumber: mobileNumber.replace(/\D/g, ''),
