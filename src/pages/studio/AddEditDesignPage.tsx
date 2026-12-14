@@ -94,19 +94,12 @@ const machineScreenFields: Array<{
   type: "text" | "number";
   step?: string;
 }> = [
-  { key: "designName", label: "Design name", type: "text" },
-  { key: "fileExtension", label: "File extension", type: "text" },
-  { key: "currentStitchCount", label: "Current stitch count", type: "number" },
-  { key: "totalStitchCount", label: "Total stitch count", type: "number" },
-  { key: "colorCount", label: "Total colors", type: "number" },
-  { key: "currentColorNumber", label: "Current color number", type: "number" },
-  { key: "currentColorName", label: "Current color name", type: "text" },
-  { key: "rpm", label: "RPM", type: "number" },
-  { key: "xPositionMm", label: "X position (mm)", type: "number", step: "0.01" },
-  { key: "yPositionMm", label: "Y position (mm)", type: "number", step: "0.01" },
-  { key: "frameNumber", label: "Frame number", type: "number" },
-  { key: "widthMm", label: "Width (mm)", type: "number", step: "0.01" },
+  { key: "designName", label: "Name or number", type: "text" },
+  { key: "totalStitchCount", label: "Stitch count", type: "number" },
+  { key: "needle", label: "Needle", type: "number" },
+  { key: "areaMm", label: "Area (mm)", type: "number", step: "0.01" },
   { key: "heightMm", label: "Height (mm)", type: "number", step: "0.01" },
+  { key: "widthMm", label: "Width (mm)", type: "number", step: "0.01" },
 ];
 
 export const AddEditDesignPage: React.FC = () => {
@@ -1353,7 +1346,8 @@ const MachineScreenReviewDialog = ({
                 Review machine-screen details
               </h2>
               <p className="mt-1 text-sm leading-5 text-stone-500">
-                Check every suggested value. Nothing is saved until you confirm.
+                Review only the values used in this design type's specifications.
+                Other extracted machine data stays saved in the background.
               </p>
             </div>
           </div>
@@ -1412,18 +1406,6 @@ const MachineScreenReviewDialog = ({
               );
             })}
           </div>
-
-          <label className="mt-5 block text-sm font-semibold text-stone-700">
-            All visible text
-            <textarea
-              rows={4}
-              value={review.data.values.rawVisibleText || ""}
-              onChange={(event) =>
-                onChange("rawVisibleText", event.target.value, "text")
-              }
-              className="mt-2 w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-amber-700"
-            />
-          </label>
 
           {review.data.values.warnings?.length > 0 && (
             <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">

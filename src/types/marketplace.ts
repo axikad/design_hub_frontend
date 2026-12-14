@@ -3,6 +3,8 @@ export interface MachineScreenValues {
   fileExtension: string | null;
   currentStitchCount: number | null;
   totalStitchCount: number | null;
+  needle: number | null;
+  areaMm: number | null;
   colorCount: number | null;
   currentColorNumber: number | null;
   currentColorName: string | null;
