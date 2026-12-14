@@ -263,6 +263,8 @@ export const commerceApi = {
 export const studioApi = {
   sellerKyc: (signal?: AbortSignal) => apiRequest<SellerKycEnvelope>('seller/kyc', { signal, authenticated: true }),
   updateSellerKyc: (body: Record<string, unknown>) => apiRequest<SellerKycEnvelope>('seller/kyc', { method: 'PUT', body, authenticated: true }),
+  updateSellerKycSection: (section: 'identity' | 'address' | 'bank' | 'gst', body: Record<string, unknown>) =>
+    apiRequest<SellerKycEnvelope>(`seller/kyc/sections/${section}`, { method: 'PUT', body, authenticated: true }),
   submitSellerKyc: () => apiRequest<SellerKycEnvelope>('seller/kyc/submit', { method: 'POST', authenticated: true }),
   uploadSellerKycDocument: (documentType: string, file: File) => {
     const body = new FormData();

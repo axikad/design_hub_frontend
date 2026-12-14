@@ -134,15 +134,32 @@ export type SellerKycStatus = 'not_started' | 'draft' | 'submitted' | 'under_rev
 export interface SellerKycDocument {
   id: string;
   type: string;
+  section?: 'identity' | 'address' | 'bank' | 'gst';
   name: string;
   mimeType: string;
   sizeBytes: number;
   status: string;
   uploadedAt: string | null;
+  previewUrl?: string | null;
+}
+export type SellerKycSectionKey = 'identity' | 'address' | 'bank' | 'gst';
+export interface SellerKycSection {
+  key: SellerKycSectionKey;
+  title: string;
+  status: 'incomplete' | 'completed' | 'under_review' | 'approved' | 'needs_action';
+  reviewNote: string | null;
+  isComplete: boolean;
+  isEditable: boolean;
+  fields: Record<string, unknown>;
+  documents: Array<{ type: string; label: string; required: boolean; document: SellerKycDocument | null }>;
 }
 export interface SellerKycProfile {
   status: SellerKycStatus;
   reviewNote: string | null;
+  activeSection?: SellerKycSectionKey | null;
+  sections?: SellerKycSection[];
+  savedSection?: SellerKycSectionKey;
+  nextSection?: SellerKycSectionKey | null;
   sectionReviews: Record<'identity' | 'address' | 'bank' | 'gst', { status: 'pending' | 'approved' | 'needs_action'; note: string | null; reviewedAt: string | null }>;
   capabilities: { canCreateDraft: boolean; canPublish: boolean; canWithdraw: boolean; kycStatus: SellerKycStatus; nextAction: string | null };
   sellerType: string | null;
