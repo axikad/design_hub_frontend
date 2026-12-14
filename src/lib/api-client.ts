@@ -295,7 +295,11 @@ export const studioApi = {
   extractMachineScreen: (file: File) => {
     const body = new FormData();
     body.append('machineScreen', file);
-    return apiRequest<MachineScreenExtractionResponse>('designs/extract-machine-screen', { method: 'POST', body, authenticated: true });
+    return apiRequest<ApiEnvelope<MachineScreenExtractionResponse>>('designs/extract-machine-screen', {
+      method: 'POST',
+      body,
+      authenticated: true,
+    }).then((response) => response.data);
   },
   pricingPreview: (pricePaise: number, signal?: AbortSignal) =>
     apiRequest<ApiEnvelope<PricingPreview>>('seller/pricing-preview', { query: { pricePaise }, signal, authenticated: true }),
