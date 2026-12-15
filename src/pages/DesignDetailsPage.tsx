@@ -388,7 +388,9 @@ export const DesignDetailsPage: React.FC = () => {
                 <img
                   src={gallery[activeImage]}
                   alt={design.title}
-                  className="h-full w-full object-contain"
+                  onDoubleClick={openLightbox}
+                  title="Double-click to open fullscreen"
+                  className="h-full w-full cursor-zoom-in object-contain"
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-stone-400">
