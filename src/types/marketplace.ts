@@ -217,6 +217,27 @@ export interface ApiEnvelope<T> {
   data: T;
 }
 
+export interface ContactAction {
+  enabled: boolean;
+  value: string | null;
+  actionUrl?: string | null;
+}
+
+export interface ContactUsData {
+  enabled: boolean;
+  heading: string;
+  description: string;
+  email: ContactAction;
+  phone: ContactAction;
+  whatsapp: ContactAction;
+  address: Omit<ContactAction, 'actionUrl'>;
+  businessHours: string | null;
+  map: {
+    enabled: boolean;
+    actionUrl: string | null;
+  };
+}
+
 export interface PaginatedEnvelope<T> extends ApiEnvelope<T> {
   meta: PaginationMeta;
   links: PaginationLinks;

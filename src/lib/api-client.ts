@@ -5,6 +5,7 @@ import type {
   ApiHomeData,
   ApiImageSearchData,
   BrowseFilters,
+  ContactUsData,
   MachineScreenExtractionResponse,
   PaginatedEnvelope,
 } from '../types/marketplace';
@@ -164,6 +165,8 @@ export const apiGet = <T>(path: string, query?: Query, signal?: AbortSignal) =>
   apiRequest<T>(path, { query, signal });
 
 export const marketplaceApi = {
+  contactUs: (signal?: AbortSignal) =>
+    apiGet<ApiEnvelope<ContactUsData>>('contact-us', undefined, signal),
   home: (signal?: AbortSignal) => apiGet<ApiEnvelope<ApiHomeData>>('home', {
     sliderLimit: 8,
     sectionLimit: 8,

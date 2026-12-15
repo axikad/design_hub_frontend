@@ -39,7 +39,7 @@ const PrivacyPage = page(() => import('./pages/legal/LegalPages'), 'PrivacyPage'
 const RefundPage = page(() => import('./pages/legal/LegalPages'), 'RefundPage');
 const CancellationPage = page(() => import('./pages/legal/LegalPages'), 'CancellationPage');
 const HelpCenterPage = page(() => import('./pages/legal/LegalPages'), 'HelpCenterPage');
-const ContactPage = page(() => import('./pages/legal/LegalPages'), 'ContactPage');
+const ContactPage = page(() => import('./pages/ContactPage'), 'ContactPage');
 const NotFoundPage = page(() => import('./pages/legal/LegalPages'), 'NotFoundPage');
 
 const routeTitles: Record<string, string> = {
@@ -61,6 +61,7 @@ const routeTitles: Record<string, string> = {
   '/privacy': 'Privacy policy',
   '/refund': 'Refund policy',
   '/cancellation': 'Cancellation policy',
+  '/contact': 'Contact us',
 };
 
 const RouteEffects = () => {

@@ -136,6 +136,7 @@ export const Header: React.FC = () => {
               <Link to="/explore" className="rounded-lg px-3 py-3 hover:bg-stone-50">Explore designs</Link>
               <Link to="/collections" className="rounded-lg px-3 py-3 hover:bg-stone-50">Design folders</Link>
               <Link to="/catalogs" className="rounded-lg px-3 py-3 hover:bg-stone-50">Catalogs</Link>
+              <Link to="/contact" className="rounded-lg px-3 py-3 hover:bg-stone-50">Contact us</Link>
               {user.isLoggedIn && <Link to="/account" className="rounded-lg px-3 py-3 hover:bg-stone-50">My account</Link>}
               {user.isLoggedIn && <Link to="/account/purchases" className="rounded-lg px-3 py-3 hover:bg-stone-50">Purchases</Link>}
               {user.isLoggedIn && user.role === 'seller' && <Link to="/studio" className="rounded-lg px-3 py-3 font-semibold text-amber-900 hover:bg-amber-50">My studio</Link>}
