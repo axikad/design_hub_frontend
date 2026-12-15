@@ -40,7 +40,7 @@ export const DesignCard: React.FC<DesignCardProps> = ({ design, viewMode = 'grid
     return (
       <article className="group grid gap-4 rounded-xl border border-stone-200 bg-white p-4 transition hover:border-stone-300 hover:shadow-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:items-center">
         <Link to={`/design/${design.id}`} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-stone-100 sm:aspect-square">
-          {preview ? <img src={preview} alt={design.title} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center px-2 text-center text-xs text-stone-400">No preview</div>}
+          {preview ? <img src={preview} alt={design.title} loading="lazy" className="h-full w-full object-contain" /> : <div className="flex h-full items-center justify-center px-2 text-center text-xs text-stone-400">No preview</div>}
           {purchased && <span className="absolute bottom-1.5 left-1.5 rounded bg-stone-950/90 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-300">Owned</span>}
         </Link>
         <div className="min-w-0">
@@ -62,7 +62,7 @@ export const DesignCard: React.FC<DesignCardProps> = ({ design, viewMode = 'grid
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md">
       <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
         <Link to={`/design/${design.id}`} className="block h-full w-full">
-          {preview ? <img src={preview} alt={design.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-xs text-stone-400">No preview available</div>}
+          {preview ? <img src={preview} alt={design.title} loading="lazy" className="h-full w-full object-contain" /> : <div className="flex h-full items-center justify-center text-xs text-stone-400">No preview available</div>}
         </Link>
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between">
           {purchased ? <span className="pointer-events-auto inline-flex items-center gap-1 rounded bg-stone-950/90 px-2 py-1 text-[10px] font-semibold text-emerald-300"><CheckCircle2 className="h-3 w-3" /> Owned</span> : design.isNew ? <span className="rounded bg-amber-100/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-950">New drop</span> : <span />}
