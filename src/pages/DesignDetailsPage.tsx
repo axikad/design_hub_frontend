@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,6 +8,8 @@ import {
   Share2,
   ShoppingBag,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { DesignCard } from "../components/common/DesignCard";
@@ -38,7 +40,133 @@ export const DesignDetailsPage: React.FC = () => {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxScale, setLightboxScale] = useState(1);
+  const [lightboxOffset, setLightboxOffset] = useState({ x: 0, y: 0 });
   const [shareMessage, setShareMessage] = useState("");
+  const lightboxScaleRef = useRef(1);
+  const lightboxOffsetRef = useRef({ x: 0, y: 0 });
+  const lightboxPointersRef = useRef(
+    new Map<number, { x: number; y: number }>(),
+  );
+  const lightboxGestureRef = useRef<
+    | {
+        mode: "pan";
+        startX: number;
+        startY: number;
+        offsetX: number;
+        offsetY: number;
+      }
+    | { mode: "pinch"; startDistance: number; startScale: number }
+    | null
+  >(null);
+
+  const updateLightboxOffset = (next: { x: number; y: number }) => {
+    lightboxOffsetRef.current = next;
+    setLightboxOffset(next);
+  };
+
+  const applyLightboxScale = (nextScale: number) => {
+    const next = Math.min(5, Math.max(1, nextScale));
+    lightboxScaleRef.current = next;
+    setLightboxScale(next);
+    if (next === 1) updateLightboxOffset({ x: 0, y: 0 });
+  };
+
+  const resetLightboxView = () => {
+    lightboxPointersRef.current.clear();
+    lightboxGestureRef.current = null;
+    lightboxScaleRef.current = 1;
+    lightboxOffsetRef.current = { x: 0, y: 0 };
+    setLightboxScale(1);
+    setLightboxOffset({ x: 0, y: 0 });
+  };
+
+  const openLightbox = () => {
+    resetLightboxView();
+    setLightboxOpen(true);
+  };
+
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    resetLightboxView();
+  };
+
+  const pointerDistance = () => {
+    const points = Array.from(lightboxPointersRef.current.values());
+    if (points.length < 2) return 0;
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+  };
+
+  const startLightboxGesture = () => {
+    const points = Array.from(lightboxPointersRef.current.values());
+    if (points.length >= 2) {
+      lightboxGestureRef.current = {
+        mode: "pinch",
+        startDistance: pointerDistance(),
+        startScale: lightboxScaleRef.current,
+      };
+      return;
+    }
+    if (points.length === 1) {
+      lightboxGestureRef.current = {
+        mode: "pan",
+        startX: points[0].x,
+        startY: points[0].y,
+        offsetX: lightboxOffsetRef.current.x,
+        offsetY: lightboxOffsetRef.current.y,
+      };
+    } else lightboxGestureRef.current = null;
+  };
+
+  const handleLightboxPointerDown = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    lightboxPointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    startLightboxGesture();
+  };
+
+  const handleLightboxPointerMove = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    if (!lightboxPointersRef.current.has(event.pointerId)) return;
+    lightboxPointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+    const gesture = lightboxGestureRef.current;
+    if (!gesture) return;
+    if (gesture.mode === "pinch" && lightboxPointersRef.current.size >= 2) {
+      const distance = pointerDistance();
+      if (gesture.startDistance > 0)
+        applyLightboxScale(
+          gesture.startScale * (distance / gesture.startDistance),
+        );
+      return;
+    }
+    if (
+      gesture.mode === "pan" &&
+      lightboxPointersRef.current.size === 1 &&
+      lightboxScaleRef.current > 1
+    ) {
+      updateLightboxOffset({
+        x: gesture.offsetX + event.clientX - gesture.startX,
+        y: gesture.offsetY + event.clientY - gesture.startY,
+      });
+    }
+  };
+
+  const handleLightboxPointerEnd = (
+    event: React.PointerEvent<HTMLDivElement>,
+  ) => {
+    lightboxPointersRef.current.delete(event.pointerId);
+    if (event.currentTarget.hasPointerCapture(event.pointerId))
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    startLightboxGesture();
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -153,24 +281,92 @@ export const DesignDetailsPage: React.FC = () => {
     <main className="min-h-screen bg-[#FAF8F5] pb-24">
       {lightboxOpen && gallery[activeImage] && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/95 p-4"
+          className="fixed inset-0 z-50 flex flex-col bg-stone-950/95"
           role="dialog"
           aria-modal="true"
           aria-label="Design image preview"
         >
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close preview"
-            className="absolute right-6 top-6 rounded-full bg-stone-800 p-2 text-white"
+          <div className="relative z-10 flex items-center justify-between border-b border-white/10 bg-stone-950/70 px-4 py-3 text-white sm:px-6">
+            <div>
+              <p className="text-sm font-semibold">{design.title}</p>
+              <p className="mt-0.5 hidden text-xs text-stone-400 sm:block">
+                Scroll, double-click or pinch to zoom. Drag to move.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => applyLightboxScale(lightboxScaleRef.current - 0.5)}
+                disabled={lightboxScale <= 1}
+                aria-label="Zoom out"
+                title="Zoom out"
+                className="rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20 disabled:opacity-35"
+              >
+                <ZoomOut className="h-5 w-5" />
+              </button>
+              <span className="min-w-12 text-center text-xs font-semibold tabular-nums text-stone-200">
+                {Math.round(lightboxScale * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => applyLightboxScale(lightboxScaleRef.current + 0.5)}
+                disabled={lightboxScale >= 5}
+                aria-label="Zoom in"
+                title="Zoom in"
+                className="rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20 disabled:opacity-35"
+              >
+                <ZoomIn className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={resetLightboxView}
+                disabled={lightboxScale === 1}
+                className="hidden rounded-full bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-35 sm:block"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={closeLightbox}
+                aria-label="Close preview"
+                title="Close"
+                className="ml-1 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+          <div
+            className={`relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4 select-none ${lightboxScale > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`}
+            style={{ touchAction: "none" }}
+            onWheel={(event) => {
+              event.preventDefault();
+              applyLightboxScale(
+                lightboxScaleRef.current + (event.deltaY < 0 ? 0.25 : -0.25),
+              );
+            }}
+            onDoubleClick={() =>
+              applyLightboxScale(lightboxScaleRef.current === 1 ? 2.5 : 1)
+            }
+            onPointerDown={handleLightboxPointerDown}
+            onPointerMove={handleLightboxPointerMove}
+            onPointerUp={handleLightboxPointerEnd}
+            onPointerCancel={handleLightboxPointerEnd}
           >
-            <X className="h-6 w-6" />
-          </button>
-          <img
-            src={gallery[activeImage]}
-            alt={design.title}
-            className="max-h-[88vh] max-w-[92vw] rounded-lg object-contain"
-          />
+            <img
+              src={gallery[activeImage]}
+              alt={design.title}
+              draggable={false}
+              className="max-h-full max-w-full rounded-lg object-contain shadow-2xl will-change-transform"
+              style={{
+                transform: `translate3d(${lightboxOffset.x}px, ${lightboxOffset.y}px, 0) scale(${lightboxScale})`,
+                transition:
+                  lightboxPointersRef.current.size > 0
+                    ? "none"
+                    : "transform 160ms ease-out",
+              }}
+            />
+          </div>
         </div>
       )}
       <div className="border-b border-stone-200 bg-white py-3">
@@ -202,9 +398,10 @@ export const DesignDetailsPage: React.FC = () => {
               {gallery[activeImage] && (
                 <button
                   type="button"
-                  onClick={() => setLightboxOpen(true)}
+                  onClick={openLightbox}
                   className="absolute bottom-4 right-4 rounded-lg bg-stone-950/85 p-2 text-white"
                   aria-label="Open full image"
+                  title="Open and zoom image"
                 >
                   <Maximize2 className="h-5 w-5" />
                 </button>
