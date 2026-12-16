@@ -994,6 +994,26 @@ export const AddEditDesignPage: React.FC = () => {
                               {money(pricing.creatorShare.amountPaise)}
                             </dd>
                           </div>
+                          {pricing.taxes.creatorGst.applies && (
+                            <>
+                              <div className="flex items-center justify-between gap-3">
+                                <dt className="text-stone-500">
+                                  Creator GST ({pricing.taxes.creatorGst.percent}%)
+                                </dt>
+                                <dd className="font-mono font-semibold text-emerald-700">
+                                  +{money(pricing.taxes.creatorGst.amountPaise)}
+                                </dd>
+                              </div>
+                              <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-stone-700">
+                                  Creator invoice total
+                                </dt>
+                                <dd className="font-mono font-semibold text-emerald-700">
+                                  {money(pricing.taxes.creatorGst.invoiceTotalPaise)}
+                                </dd>
+                              </div>
+                            </>
+                          )}
                           <div className="flex items-center justify-between gap-3">
                             <dt className="text-stone-500">
                               TDH margin ({pricing.tdhMargin.percent}%)

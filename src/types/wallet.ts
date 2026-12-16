@@ -59,6 +59,21 @@ export interface SellerEarning {
   commissionPaise: number;
   commissionGst: { basisPoints: number; percent: number; amountPaise: number };
   sellerGrossPaise: number;
+  creatorSupplyPaise: number;
+  creatorGst: {
+    registered: boolean;
+    basisPoints: number;
+    percent: number;
+    amountPaise: number;
+    invoiceTotalPaise: number;
+    supplyType: 'none' | 'intra_state' | 'inter_state';
+    cgstPaise: number;
+    sgstPaise: number;
+    igstPaise: number;
+    creatorStateCode: string | null;
+    tdhStateCode: string | null;
+    sac: string | null;
+  };
   deductionsPaise: number;
   sellerNetPaise: number;
   status: EarningStatus;

@@ -96,6 +96,7 @@ export interface PricingPreview {
   isTestMode: boolean;
   itemPricePaise: number;
   buyerPayablePaise: number;
+  estimatedCreatorPayoutPaise: number;
   creatorShare: {
     basisPoints: number;
     percent: number;
@@ -116,6 +117,16 @@ export interface PricingPreview {
   sellerDeductionsPaise: number;
   estimatedSellerEarningPaise: number;
   taxes: {
+    creatorGst: {
+      registered: boolean;
+      applies: boolean;
+      basisPoints: number;
+      percent: number;
+      amountPaise: number;
+      invoiceTotalPaise: number;
+      supplyType: string;
+      sac: string;
+    };
     buyerGst: {
       enabled: boolean;
       basisPoints: number;
