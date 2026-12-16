@@ -949,7 +949,7 @@ export const AddEditDesignPage: React.FC = () => {
               {config.pricing && (
                 <div className="contents">
                   <label className="order-2 text-sm font-semibold text-stone-700">
-                    Marketplace price before GST (INR){" "}
+                    Selling price (INR){" "}
                     {config.required.pricing && <RequiredMark />}
                     <input
                       type="number"
