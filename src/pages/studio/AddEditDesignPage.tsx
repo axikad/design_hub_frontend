@@ -968,7 +968,7 @@ export const AddEditDesignPage: React.FC = () => {
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2 font-bold text-stone-900">
                             <ReceiptIndianRupee className="h-4 w-4 text-amber-700" />
-                            Marketplace price breakdown
+                            Estimated creator earnings
                           </div>
                           {pricing.isTestMode && (
                             <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold tracking-wide text-amber-700 uppercase">
@@ -979,7 +979,7 @@ export const AddEditDesignPage: React.FC = () => {
                         <dl className="mt-4 space-y-2">
                           <div className="flex items-center justify-between gap-3">
                             <dt className="text-stone-500">
-                              Marketplace price before GST
+                              Selling price
                             </dt>
                             <dd className="font-mono font-semibold">
                               {money(pricing.itemPricePaise)}
@@ -987,11 +987,27 @@ export const AddEditDesignPage: React.FC = () => {
                           </div>
                           <div className="flex items-center justify-between gap-3">
                             <dt className="text-stone-500">
-                              Creator estimated earning (
-                              {pricing.creatorShare.percent}%)
+                              Buyer GST
+                              {pricing.taxes.buyerGst.enabled
+                                ? ` (${pricing.taxes.buyerGst.percent}%)`
+                                : ""}
                             </dt>
-                            <dd className="font-mono font-semibold text-emerald-700">
-                              {money(pricing.creatorShare.amountPaise)}
+                            <dd className="font-mono font-semibold">
+                              +{money(pricing.taxes.buyerGst.amountPaise)}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-3">
+                            <dt className="text-stone-500">Buyer will pay</dt>
+                            <dd className="font-mono font-semibold">
+                              {money(pricing.buyerPayablePaise)}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-3">
+                            <dt className="text-stone-500">
+                              TDH margin ({pricing.tdhMargin.percent}%)
+                            </dt>
+                            <dd className="font-mono font-semibold text-rose-700">
+                              -{money(pricing.tdhMargin.amountPaise)}
                             </dd>
                           </div>
                           {pricing.taxes.creatorGst.applies && (
@@ -1014,38 +1030,19 @@ export const AddEditDesignPage: React.FC = () => {
                               </div>
                             </>
                           )}
-                          <div className="flex items-center justify-between gap-3">
-                            <dt className="text-stone-500">
-                              TDH margin ({pricing.tdhMargin.percent}%)
-                            </dt>
-                            <dd className="font-mono font-semibold">
-                              {money(pricing.tdhMargin.amountPaise)}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-3">
-                            <dt className="text-stone-500">
-                              Estimated buyer GST
-                              {pricing.taxes.buyerGst.enabled
-                                ? ` (${pricing.taxes.buyerGst.percent}%)`
-                                : ""}
-                            </dt>
-                            <dd className="font-mono font-semibold">
-                              +{money(pricing.taxes.buyerGst.amountPaise)}
-                            </dd>
-                          </div>
                           <div className="flex items-center justify-between gap-3 border-t border-amber-200 pt-2">
                             <dt className="font-bold text-stone-800">
-                              Estimated buyer payable
+                              Estimated net earning
                             </dt>
-                            <dd className="font-mono text-base font-bold text-stone-900">
-                              {money(pricing.buyerPayablePaise)}
+                            <dd className="font-mono text-base font-bold text-emerald-700">
+                              {money(pricing.creatorShare.amountPaise)}
                             </dd>
                           </div>
                         </dl>
                         <p className="mt-2 text-[10px] leading-4 text-stone-500">
-                          Estimate only. The creator share and TDH margin use the
-                          current settings. Final values are saved with the
-                          payment order.
+                          Estimate only. Creator GST, when applicable, is tax and
+                          is not part of your net earning. Final values are saved
+                          when the buyer pays.
                         </p>
                       </div>
                     </div>
