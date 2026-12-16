@@ -35,6 +35,10 @@ export interface CheckoutPreview {
   itemPricePaise: number;
   taxes: {
     enabled: boolean;
+    supplierType: 'platform';
+    supplierName: string;
+    supplierStateCode: string | null;
+    supplierStateName: string | null;
     supplyType: 'none' | 'intra_state' | 'inter_state';
     sellerStateCode: string | null;
     sellerStateName: string | null;

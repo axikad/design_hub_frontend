@@ -545,13 +545,16 @@ export const CheckoutPage: React.FC = () => {
                   </dd>
                 </div>
                 {preview.taxes.enabled && (
-                  <div className="flex justify-between gap-4 text-stone-600">
-                    <dt>
-                      GST{totalTaxPercent > 0 ? ` (${totalTaxPercent}%)` : ""}
-                    </dt>
-                    <dd className="font-mono text-stone-900">
-                      {money(preview.taxes.totalPaise, preview.currency)}
-                    </dd>
+                  <div className="space-y-1">
+                    <div className="flex justify-between gap-4 text-stone-600">
+                      <dt>
+                        GST{totalTaxPercent > 0 ? ` (${totalTaxPercent}%)` : ""}
+                      </dt>
+                      <dd className="font-mono text-stone-900">
+                        {money(preview.taxes.totalPaise, preview.currency)}
+                      </dd>
+                    </div>
+                    <p className="text-[11px] text-stone-400">Charged by {preview.taxes.supplierName}</p>
                   </div>
                 )}
                 {preview.buyerFee.enabled && (
