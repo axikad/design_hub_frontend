@@ -193,3 +193,29 @@ export interface SellerKycProfile {
   verifiedAt: string | null;
 }
 export type SellerKycEnvelope = ApiEnvelope<SellerKycProfile>;
+
+export interface SellerPayoutAccountDetails {
+  accountHolderName: string | null;
+  accountNumberMasked: string | null;
+  ifsc: string | null;
+  bankName: string | null;
+  upiId: string | null;
+  status?: string;
+}
+
+export interface SellerPayoutChangeRequest extends SellerPayoutAccountDetails {
+  id: string;
+  bankProof: { name: string; mimeType: string; sizeBytes: number };
+  status: string;
+  reviewNote: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+}
+
+export interface SellerPayoutAccount {
+  currentAccount: SellerPayoutAccountDetails | null;
+  changeRequest: SellerPayoutChangeRequest | null;
+  canRequestChange: boolean;
+}
+
+export type SellerPayoutAccountEnvelope = ApiEnvelope<SellerPayoutAccount>;

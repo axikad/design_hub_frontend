@@ -43,6 +43,7 @@ import type {
   SellerKycEnvelope,
   SellerKycDocument,
   CreatorInvoiceAuthorization,
+  SellerPayoutAccountEnvelope,
   UploadResult,
 } from '../types/studio';
 import type {
@@ -292,6 +293,19 @@ export const studioApi = {
   },
   sellerInvoiceAuthorizationSignature: () => authenticatedBlob('seller/kyc/invoice-authorization/signature/preview'),
   deleteSellerInvoiceAuthorizationSignature: () => apiRequest<ApiEnvelope<{ message: string }>>('seller/kyc/invoice-authorization/signature', { method: 'DELETE', authenticated: true }),
+  sellerPayoutAccount: (signal?: AbortSignal) => apiRequest<SellerPayoutAccountEnvelope>('seller/payout-account', { signal, authenticated: true }),
+  requestSellerPayoutChange: (values: { accountHolderName: string; accountNumber: string; confirmAccountNumber: string; ifsc: string; bankName: string; upiId: string; bankProof: File }) => {
+    const body = new FormData();
+    body.append('accountHolderName', values.accountHolderName.trim());
+    body.append('accountNumber', values.accountNumber.trim());
+    body.append('confirmAccountNumber', values.confirmAccountNumber.trim());
+    body.append('ifsc', values.ifsc.trim().toUpperCase());
+    body.append('bankName', values.bankName.trim());
+    body.append('upiId', values.upiId.trim());
+    body.append('bankProof', values.bankProof);
+    return apiRequest<ApiEnvelope<unknown>>('seller/payout-account/change-request', { method: 'POST', body, authenticated: true });
+  },
+  cancelSellerPayoutChange: () => apiRequest<ApiEnvelope<unknown>>('seller/payout-account/change-request', { method: 'DELETE', authenticated: true }),
   designOptions: (signal?: AbortSignal) =>
     apiRequest<ApiEnvelope<DesignOptions>>('catalog/design-options', { signal, authenticated: true }),
   categoryTypes: (categoryId: string, signal?: AbortSignal) =>
