@@ -93,6 +93,7 @@ export interface PaymentVerification {
 export interface DesignDownloadGrant {
   url: string;
   fileName: string;
+  fileCount?: number;
   expiresAt: string;
 }
 

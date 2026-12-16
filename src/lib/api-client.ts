@@ -262,8 +262,12 @@ export const commerceApi = {
     apiRequest<ApiEnvelope<PurchaseStatus>>('payments/verify', { method: 'POST', body: { ...itemPayload(type, id), ...verification }, authenticated: true }),
   purchaseStatus: (type: CheckoutItemType, id: string, signal?: AbortSignal) =>
     apiRequest<ApiEnvelope<PurchaseStatus>>(`purchases/${purchasePath(type)}/${encodeURIComponent(id)}`, { signal, authenticated: true }),
-  downloadDesign: (id: string, file = 0) =>
-    apiRequest<ApiEnvelope<DesignDownloadGrant>>(`designs/${encodeURIComponent(id)}/download`, { method: 'POST', body: { file }, authenticated: true }),
+  downloadDesign: (id: string, file?: number) =>
+    apiRequest<ApiEnvelope<DesignDownloadGrant>>(`designs/${encodeURIComponent(id)}/download`, {
+      method: 'POST',
+      ...(file === undefined ? {} : { body: { file } }),
+      authenticated: true,
+    }),
   downloadDesignImage: (id: string, imageIndex: number) =>
     apiRequest<ApiEnvelope<DesignDownloadGrant>>(`designs/${encodeURIComponent(id)}/images/${imageIndex}/download`, { method: 'POST', authenticated: true }),
   downloadFolder: (id: string) =>
