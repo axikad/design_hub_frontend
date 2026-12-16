@@ -90,10 +90,22 @@ export interface UploadResult {
 
 export interface PricingPreview {
   currency: string;
+  pricingModel: string;
+  pricingModelVersion: string;
   paymentEnvironment: string;
   isTestMode: boolean;
   itemPricePaise: number;
   buyerPayablePaise: number;
+  creatorShare: {
+    basisPoints: number;
+    percent: number;
+    amountPaise: number;
+  };
+  tdhMargin: {
+    basisPoints: number;
+    percent: number;
+    amountPaise: number;
+  };
   platformCommission: {
     enabled: boolean;
     basisPoints: number;

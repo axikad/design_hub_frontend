@@ -942,14 +942,14 @@ export const AddEditDesignPage: React.FC = () => {
         {(config.pricing || config.designFileType) && (
           <FormPanel
             title="Pricing and format"
-            description="Set the enabled marketplace pricing and format fields."
+            description="Set the marketplace price before GST. Creator earning, TDH margin and buyer GST are calculated automatically."
             icon={Tag}
           >
             <div className="grid items-start gap-5 sm:grid-cols-2">
               {config.pricing && (
                 <div className="contents">
                   <label className="order-2 text-sm font-semibold text-stone-700">
-                    Selling price (INR){" "}
+                    Marketplace price before GST (INR){" "}
                     {config.required.pricing && <RequiredMark />}
                     <input
                       type="number"
@@ -968,7 +968,7 @@ export const AddEditDesignPage: React.FC = () => {
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2 font-bold text-stone-900">
                             <ReceiptIndianRupee className="h-4 w-4 text-amber-700" />
-                            Estimated seller earnings
+                            Marketplace price breakdown
                           </div>
                           {pricing.isTestMode && (
                             <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold tracking-wide text-amber-700 uppercase">
@@ -978,71 +978,54 @@ export const AddEditDesignPage: React.FC = () => {
                         </div>
                         <dl className="mt-4 space-y-2">
                           <div className="flex items-center justify-between gap-3">
-                            <dt className="text-stone-500">Selling price</dt>
+                            <dt className="text-stone-500">
+                              Marketplace price before GST
+                            </dt>
                             <dd className="font-mono font-semibold">
                               {money(pricing.itemPricePaise)}
                             </dd>
                           </div>
-                          {pricing.taxes.buyerGst.enabled && (
-                            <div className="flex items-center justify-between gap-3">
-                              <dt className="text-stone-500">
-                                GST charged to buyer (
-                                {pricing.taxes.buyerGst.percent}%)
-                              </dt>
-                              <dd className="font-mono font-semibold">
-                                +{money(pricing.taxes.buyerGst.amountPaise)}
-                              </dd>
-                            </div>
-                          )}
                           <div className="flex items-center justify-between gap-3">
-                            <dt className="font-medium text-stone-700">
-                              Buyer will pay
+                            <dt className="text-stone-500">
+                              Creator estimated earning (
+                              {pricing.creatorShare.percent}%)
                             </dt>
-                            <dd className="font-mono font-semibold">
-                              {money(pricing.buyerPayablePaise)}
+                            <dd className="font-mono font-semibold text-emerald-700">
+                              {money(pricing.creatorShare.amountPaise)}
                             </dd>
                           </div>
                           <div className="flex items-center justify-between gap-3">
                             <dt className="text-stone-500">
-                              Platform commission (
-                              {pricing.platformCommission.percent}%)
-                            </dt>
-                            <dd className="font-mono font-semibold text-rose-700">
-                              -{money(pricing.platformCommission.amountPaise)}
-                            </dd>
-                          </div>
-                          {pricing.taxes.commissionGst.enabled && (
-                            <div className="flex items-center justify-between gap-3">
-                              <dt className="text-stone-500">
-                                GST on platform commission (
-                                {pricing.taxes.commissionGst.percent}%)
-                              </dt>
-                              <dd className="font-mono font-semibold text-rose-700">
-                                -
-                                {money(pricing.taxes.commissionGst.amountPaise)}
-                              </dd>
-                            </div>
-                          )}
-                          <div className="flex items-center justify-between gap-3">
-                            <dt className="text-stone-500">
-                              Seller earning before buyer GST
+                              TDH margin ({pricing.tdhMargin.percent}%)
                             </dt>
                             <dd className="font-mono font-semibold">
-                              {money(pricing.sellerGrossPaise)}
+                              {money(pricing.tdhMargin.amountPaise)}
+                            </dd>
+                          </div>
+                          <div className="flex items-center justify-between gap-3">
+                            <dt className="text-stone-500">
+                              Estimated buyer GST
+                              {pricing.taxes.buyerGst.enabled
+                                ? ` (${pricing.taxes.buyerGst.percent}%)`
+                                : ""}
+                            </dt>
+                            <dd className="font-mono font-semibold">
+                              +{money(pricing.taxes.buyerGst.amountPaise)}
                             </dd>
                           </div>
                           <div className="flex items-center justify-between gap-3 border-t border-amber-200 pt-2">
                             <dt className="font-bold text-stone-800">
-                              Estimated wallet credit
+                              Estimated buyer payable
                             </dt>
-                            <dd className="font-mono text-base font-bold text-emerald-700">
-                              {money(pricing.estimatedSellerEarningPaise)}
+                            <dd className="font-mono text-base font-bold text-stone-900">
+                              {money(pricing.buyerPayablePaise)}
                             </dd>
                           </div>
                         </dl>
                         <p className="mt-2 text-[10px] leading-4 text-stone-500">
-                          Estimate only. Final amounts and tax details are saved
-                          when the buyer pays.
+                          Estimate only. The creator share and TDH margin use the
+                          current settings. Final values are saved with the
+                          payment order.
                         </p>
                       </div>
                     </div>
