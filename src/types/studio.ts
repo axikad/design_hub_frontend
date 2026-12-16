@@ -153,6 +153,17 @@ export interface SellerKycSection {
   fields: Record<string, unknown>;
   documents: Array<{ type: string; label: string; required: boolean; document: SellerKycDocument | null }>;
 }
+export interface CreatorInvoiceAuthorization {
+  required: boolean;
+  id: string | null;
+  status: string;
+  agreementVersion: string;
+  agreementText: string;
+  accepted: boolean;
+  acceptedAt: string | null;
+  approvedAt: string | null;
+  signature: { name: string | null; mimeType: string | null; source: 'drawn' | 'uploaded'; previewUrl: string } | null;
+}
 export interface SellerKycProfile {
   status: SellerKycStatus;
   reviewNote: string | null;
@@ -176,6 +187,7 @@ export interface SellerKycProfile {
   postalCode: string | null;
   bank: { accountHolderName: string | null; accountNumberMasked: string | null; ifscMasked: string | null; bankName: string | null; upiId: string | null; verificationStatus: string };
   documents: SellerKycDocument[];
+  invoiceAuthorization: CreatorInvoiceAuthorization;
   agreementAccepted: boolean;
   submittedAt: string | null;
   verifiedAt: string | null;

@@ -42,6 +42,7 @@ import type {
   PricingPreview,
   SellerKycEnvelope,
   SellerKycDocument,
+  CreatorInvoiceAuthorization,
   UploadResult,
 } from '../types/studio';
 import type {
@@ -164,6 +165,13 @@ export const apiRequest = async <T>(
 export const apiGet = <T>(path: string, query?: Query, signal?: AbortSignal) =>
   apiRequest<T>(path, { query, signal });
 
+const authenticatedBlob = async (path: string): Promise<Blob> => {
+  const token = sessionToken.get();
+  const response = await fetch(buildUrl(path), { headers: { Accept: 'image/*', ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+  if (!response.ok) throw new ApiError('Could not load the private image.', response.status);
+  return response.blob();
+};
+
 export const marketplaceApi = {
   contactUs: (signal?: AbortSignal) =>
     apiGet<ApiEnvelope<ContactUsData>>('contact-us', undefined, signal),
@@ -276,6 +284,14 @@ export const studioApi = {
     return apiRequest<ApiEnvelope<SellerKycDocument>>('seller/kyc/documents', { method: 'POST', body, authenticated: true });
   },
   deleteSellerKycDocument: (id: string) => apiRequest<ApiEnvelope<{ message: string }>>(`seller/kyc/documents/${encodeURIComponent(id)}`, { method: 'DELETE', authenticated: true }),
+  uploadSellerInvoiceAuthorizationSignature: (source: 'drawn' | 'uploaded', file: File) => {
+    const body = new FormData();
+    body.append('source', source);
+    body.append('file', file);
+    return apiRequest<ApiEnvelope<CreatorInvoiceAuthorization>>('seller/kyc/invoice-authorization/signature', { method: 'POST', body, authenticated: true });
+  },
+  sellerInvoiceAuthorizationSignature: () => authenticatedBlob('seller/kyc/invoice-authorization/signature/preview'),
+  deleteSellerInvoiceAuthorizationSignature: () => apiRequest<ApiEnvelope<{ message: string }>>('seller/kyc/invoice-authorization/signature', { method: 'DELETE', authenticated: true }),
   designOptions: (signal?: AbortSignal) =>
     apiRequest<ApiEnvelope<DesignOptions>>('catalog/design-options', { signal, authenticated: true }),
   categoryTypes: (categoryId: string, signal?: AbortSignal) =>
