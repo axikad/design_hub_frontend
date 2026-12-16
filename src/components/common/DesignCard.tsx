@@ -68,7 +68,7 @@ export const DesignCard: React.FC<DesignCardProps> = ({ design, viewMode = 'grid
           {purchased ? <span className="pointer-events-auto inline-flex items-center gap-1 rounded bg-stone-950/90 px-2 py-1 text-[10px] font-semibold text-emerald-300"><CheckCircle2 className="h-3 w-3" /> Owned</span> : design.isNew ? <span className="rounded bg-amber-100/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-950">New drop</span> : <span />}
           <span className="pointer-events-auto">{saveButton()}</span>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-stone-950/90 via-stone-950/45 to-transparent px-3 pb-3 pt-10 text-[10px] text-white">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden flex items-end justify-between gap-3 bg-gradient-to-t from-stone-950/90 via-stone-950/45 to-transparent px-3 pb-3 pt-10 text-[10px] text-white">
           <span className="font-mono font-semibold">{design.stitches.toLocaleString('en-IN')} stitches</span><span className="font-mono text-stone-200">{dimensions}</span>
         </div>
       </div>
@@ -76,7 +76,7 @@ export const DesignCard: React.FC<DesignCardProps> = ({ design, viewMode = 'grid
         <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-stone-500"><span className="truncate font-semibold text-amber-800">{design.category}</span><span>·</span><span className="truncate">{design.machine}</span></div>
         <Link to={`/design/${design.id}`} title={design.title} className="mt-1.5 block line-clamp-1 font-serif text-base font-semibold leading-5 text-stone-950 transition group-hover:text-amber-900">{design.title}</Link>
         <p className="mt-1.5 line-clamp-1 text-[11px] leading-4 text-stone-500">{design.description}</p>
-        <div className="mt-2.5 flex justify-end border-t border-stone-100 pt-2.5 text-[10px] text-stone-500">
+        <div className="mt-2.5 hidden flex justify-end border-t border-stone-100 pt-2.5 text-[10px] text-stone-500">
           <span className="font-mono text-stone-400">{design.formats.slice(0, 3).join(' · ') || 'FILE'}</span>
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-stone-100 pt-2.5">
