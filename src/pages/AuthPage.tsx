@@ -1,16 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Cpu, Loader2, Phone, RotateCcw, ShieldCheck, UserPlus } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, authApi } from '../lib/api-client';
 import type { AccountMachine, AuthPayload } from '../types/account';
 import { useApp } from '../context/AppContext';
+import { ConfirmationDialog } from '../components/common/ConfirmationDialog';
 
 type Mode = 'login' | 'register';
 type Step = 'details' | 'otp';
 const REFERRAL_STORAGE_KEY = 'designhub.referralCode';
 
 export const AuthPage: React.FC = () => {
-  const { user, authReady, establishSession, showToast } = useApp();
+  const { user, authReady, establishSession, logout, showToast } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const referralFromUrl = useMemo(
@@ -36,7 +37,6 @@ export const AuthPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [loadingMachines, setLoadingMachines] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
-  const handledLoggedInReferral = useRef(false);
 
   useEffect(() => {
     if (!authReady) return;
@@ -50,13 +50,6 @@ export const AuthPage: React.FC = () => {
     setReferralCode(referralFromUrl);
     window.sessionStorage.setItem(REFERRAL_STORAGE_KEY, referralFromUrl);
   }, [authReady, location.pathname, referralFromUrl, user.isLoggedIn]);
-
-  useEffect(() => {
-    if (!authReady || !user.isLoggedIn || !isRegistrationLink || handledLoggedInReferral.current) return;
-    handledLoggedInReferral.current = true;
-    window.sessionStorage.removeItem(REFERRAL_STORAGE_KEY);
-    showToast('Referral not applied', 'Referral links are only available for new users.', 'info');
-  }, [authReady, isRegistrationLink, showToast, user.isLoggedIn]);
 
   useEffect(() => {
     if (mode !== 'register' || machines.length > 0) return;
@@ -74,6 +67,37 @@ export const AuthPage: React.FC = () => {
     const timer = window.setInterval(() => setResendSeconds((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearInterval(timer);
   }, [resendSeconds]);
+
+  const keepCurrentAccount = () => {
+    window.sessionStorage.removeItem(REFERRAL_STORAGE_KEY);
+    navigate('/account', { replace: true });
+  };
+
+  const continueWithNewAccount = async () => {
+    if (referralFromUrl) window.sessionStorage.setItem(REFERRAL_STORAGE_KEY, referralFromUrl);
+    await logout();
+    const registrationUrl = referralFromUrl
+      ? `/register?referralCode=${encodeURIComponent(referralFromUrl)}`
+      : '/register';
+    navigate(registrationUrl, { replace: true });
+  };
+
+  if (authReady && user.isLoggedIn && isRegistrationLink) {
+    return (
+      <>
+        <main className="min-h-[calc(100vh-9rem)] bg-[#FAF8F5]" />
+        <ConfirmationDialog
+          isOpen
+          title="You are already signed in"
+          message="Referral links are only available for new users. Keep using your current account, or sign out and continue registration with a new account."
+          confirmLabel="Sign out & create account"
+          cancelLabel="Keep current account"
+          onConfirm={() => { void continueWithNewAccount(); }}
+          onCancel={keepCurrentAccount}
+        />
+      </>
+    );
+  }
 
   if (authReady && user.isLoggedIn) return <Navigate to={returnTo} replace />;
 
