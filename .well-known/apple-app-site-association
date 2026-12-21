@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "UGVUSP85L7.com.surya.designhub"
+        ],
+        "components": [
+          {
+            "/": "/register",
+            "comment": "Open Textile Design Hub referral registration links in the app."
+          }
+        ]
+      }
+    ]
+  }
+}
