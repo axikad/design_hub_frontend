@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Cpu, Loader2, Phone, RotateCcw, ShieldCheck, UserPlus } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, authApi } from '../lib/api-client';
@@ -36,14 +36,27 @@ export const AuthPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [loadingMachines, setLoadingMachines] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
+  const handledLoggedInReferral = useRef(false);
 
   useEffect(() => {
+    if (!authReady) return;
+    if (user.isLoggedIn) {
+      window.sessionStorage.removeItem(REFERRAL_STORAGE_KEY);
+      return;
+    }
     if (location.pathname === '/register') setMode('register');
     if (!referralFromUrl) return;
     setMode('register');
     setReferralCode(referralFromUrl);
     window.sessionStorage.setItem(REFERRAL_STORAGE_KEY, referralFromUrl);
-  }, [location.pathname, referralFromUrl]);
+  }, [authReady, location.pathname, referralFromUrl, user.isLoggedIn]);
+
+  useEffect(() => {
+    if (!authReady || !user.isLoggedIn || !isRegistrationLink || handledLoggedInReferral.current) return;
+    handledLoggedInReferral.current = true;
+    window.sessionStorage.removeItem(REFERRAL_STORAGE_KEY);
+    showToast('Referral not applied', 'Referral links are only available for new users.', 'info');
+  }, [authReady, isRegistrationLink, showToast, user.isLoggedIn]);
 
   useEffect(() => {
     if (mode !== 'register' || machines.length > 0) return;
