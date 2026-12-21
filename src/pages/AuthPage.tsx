@@ -7,21 +7,27 @@ import { useApp } from '../context/AppContext';
 
 type Mode = 'login' | 'register';
 type Step = 'details' | 'otp';
+const REFERRAL_STORAGE_KEY = 'designhub.referralCode';
 
 export const AuthPage: React.FC = () => {
   const { user, authReady, establishSession, showToast } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
+  const referralFromUrl = useMemo(
+    () => new URLSearchParams(location.search).get('referralCode')?.replace(/\D/g, '').slice(0, 32) ?? '',
+    [location.search],
+  );
+  const isRegistrationLink = location.pathname === '/register' || referralFromUrl !== '';
   const returnTo = useMemo(() => {
     const value = (location.state as { returnTo?: string } | null)?.returnTo;
     return value?.startsWith('/') ? value : '/account';
   }, [location.state]);
-  const [mode, setMode] = useState<Mode>('login');
+  const [mode, setMode] = useState<Mode>(isRegistrationLink ? 'register' : 'login');
   const [step, setStep] = useState<Step>('details');
   const [countryCode, setCountryCode] = useState('+91');
   const [mobileNumber, setMobileNumber] = useState('');
   const [name, setName] = useState('');
-  const [referralCode, setReferralCode] = useState('');
+  const [referralCode, setReferralCode] = useState(() => referralFromUrl || window.sessionStorage.getItem(REFERRAL_STORAGE_KEY) || '');
   const [machines, setMachines] = useState<AccountMachine[]>([]);
   const [machineIds, setMachineIds] = useState<string[]>([]);
   const [code, setCode] = useState('');
@@ -30,6 +36,14 @@ export const AuthPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [loadingMachines, setLoadingMachines] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
+
+  useEffect(() => {
+    if (location.pathname === '/register') setMode('register');
+    if (!referralFromUrl) return;
+    setMode('register');
+    setReferralCode(referralFromUrl);
+    window.sessionStorage.setItem(REFERRAL_STORAGE_KEY, referralFromUrl);
+  }, [location.pathname, referralFromUrl]);
 
   useEffect(() => {
     if (mode !== 'register' || machines.length > 0) return;
@@ -97,6 +111,7 @@ export const AuthPage: React.FC = () => {
     try {
       const response = await authApi.verifyOtp({ ...payload(), code });
       await establishSession(response.data);
+      if (mode === 'register') window.sessionStorage.removeItem(REFERRAL_STORAGE_KEY);
       navigate(returnTo, { replace: true });
     } catch (requestError) {
       reportError(requestError);

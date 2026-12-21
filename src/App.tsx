@@ -48,6 +48,7 @@ const routeTitles: Record<string, string> = {
   '/collections': 'Design folders',
   '/catalogs': 'Catalogs',
   '/auth': 'Sign in',
+  '/register': 'Create account',
   '/account': 'My account',
   '/account/purchases': 'My purchases',
   '/studio': 'My studio',
@@ -122,6 +123,7 @@ export default function App() {
 
               {/* Authentication */}
               <Route path="/auth" element={<AuthPage />} />
+              <Route path="/register" element={<AuthPage />} />
 
               {/* Buyer Account */}
               <Route path="/account" element={<RequireAccount><BuyerAccountPage /></RequireAccount>} />
