@@ -78,6 +78,7 @@ const RouteEffects = () => {
 
     setMeta('name', 'description', seo.description);
     setMeta('name', 'keywords', seo.keywords);
+    setMeta('name', 'application-name', branding.name);
     setMeta('property', 'og:title', document.title);
     setMeta('property', 'og:description', seo.description);
     setMeta('property', 'og:site_name', branding.name);
@@ -95,6 +96,19 @@ const RouteEffects = () => {
     }
     setLink('canonical', `${window.location.origin}${pathname}`);
     if (branding.faviconUrl) setLink('icon', branding.faviconUrl);
+    setStructuredData('website-structured-data', {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      url: `${window.location.origin}/`,
+      name: branding.name,
+    });
+    setStructuredData('organization-structured-data', {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      url: `${window.location.origin}/`,
+      name: branding.name,
+      ...(branding.logoUrl ? { logo: branding.logoUrl } : {}),
+    });
 
     if (firstRender.current) {
       firstRender.current = false;
@@ -127,6 +141,17 @@ const setLink = (rel: string, href: string) => {
     document.head.appendChild(element);
   }
   element.href = href;
+};
+
+const setStructuredData = (id: string, data: Record<string, unknown>) => {
+  let element = document.head.querySelector<HTMLScriptElement>(`script#${id}`);
+  if (!element) {
+    element = document.createElement('script');
+    element.id = id;
+    element.type = 'application/ld+json';
+    document.head.appendChild(element);
+  }
+  element.textContent = JSON.stringify(data);
 };
 
 const PageLoading = () => (
