@@ -5,7 +5,8 @@ import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
 
 export const Header: React.FC = () => {
-  const { user, savedDesignIds, purchases, logout, searchQuery, setSearchQuery } = useApp();
+  const { siteConfiguration, user, savedDesignIds, purchases, logout, searchQuery, setSearchQuery } = useApp();
+  const { branding } = siteConfiguration;
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -56,10 +57,14 @@ export const Header: React.FC = () => {
       <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-[#FAF8F5]/95 backdrop-blur-lg dark:border-stone-800 dark:bg-stone-950/95">
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-950 font-serif text-lg font-bold text-amber-300">T</span>
+            {branding.logoUrl ? (
+              <img src={branding.logoUrl} alt="" className="h-9 w-9 rounded-lg object-contain" />
+            ) : (
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-950 font-serif text-lg font-bold text-amber-300">{branding.name.slice(0, 1).toUpperCase()}</span>
+            )}
             <span className="leading-tight">
-              <span className="block font-serif text-lg font-bold text-stone-950 sm:text-xl">Textile Design Hub</span>
-              <span className="hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-stone-500 sm:block">Digital textile marketplace</span>
+              <span className="block font-serif text-lg font-bold text-stone-950 dark:text-white sm:text-xl">{branding.name}</span>
+              <span className="hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-stone-500 sm:block">{branding.tagline}</span>
             </span>
           </Link>
 

@@ -43,7 +43,6 @@ const ContactPage = page(() => import('./pages/ContactPage'), 'ContactPage');
 const NotFoundPage = page(() => import('./pages/legal/LegalPages'), 'NotFoundPage');
 
 const routeTitles: Record<string, string> = {
-  '/': 'Textile Design Hub',
   '/explore': 'Explore designs',
   '/collections': 'Design folders',
   '/catalogs': 'Catalogs',
@@ -67,19 +66,67 @@ const routeTitles: Record<string, string> = {
 
 const RouteEffects = () => {
   const { pathname } = useLocation();
+  const { siteConfiguration } = useApp();
   const firstRender = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
     const exactTitle = routeTitles[pathname];
     const sectionTitle = pathname.startsWith('/design/') ? 'Design details' : pathname.startsWith('/collections/') ? 'Folder details' : pathname.startsWith('/catalogs/') ? 'Catalog details' : undefined;
-    document.title = `${exactTitle || sectionTitle || 'Textile Design Hub'} | Textile Design Hub`;
+    const { branding, seo } = siteConfiguration;
+    const pageTitle = exactTitle || sectionTitle;
+    document.title = pathname === '/' ? seo.title : `${pageTitle || branding.name} | ${branding.name}`;
+
+    setMeta('name', 'description', seo.description);
+    setMeta('name', 'keywords', seo.keywords);
+    setMeta('property', 'og:title', document.title);
+    setMeta('property', 'og:description', seo.description);
+    setMeta('property', 'og:site_name', branding.name);
+    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:url', window.location.href);
+    setMeta('name', 'twitter:card', branding.logoUrl ? 'summary_large_image' : 'summary');
+    setMeta('name', 'twitter:title', document.title);
+    setMeta('name', 'twitter:description', seo.description);
+    if (branding.logoUrl) {
+      setMeta('property', 'og:image', branding.logoUrl);
+      setMeta('name', 'twitter:image', branding.logoUrl);
+    } else {
+      removeMeta('property', 'og:image');
+      removeMeta('name', 'twitter:image');
+    }
+    setLink('canonical', `${window.location.origin}${pathname}`);
+    if (branding.faviconUrl) setLink('icon', branding.faviconUrl);
+
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
     window.requestAnimationFrame(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
-  }, [pathname]);
+  }, [pathname, siteConfiguration]);
   return null;
+};
+
+const setMeta = (attribute: 'name' | 'property', key: string, content: string) => {
+  let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.content = content;
+};
+
+const removeMeta = (attribute: 'name' | 'property', key: string) => {
+  document.head.querySelector(`meta[${attribute}="${key}"]`)?.remove();
+};
+
+const setLink = (rel: string, href: string) => {
+  let element = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+  if (!element) {
+    element = document.createElement('link');
+    element.rel = rel;
+    document.head.appendChild(element);
+  }
+  element.href = href;
 };
 
 const PageLoading = () => (

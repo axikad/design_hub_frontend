@@ -5,10 +5,11 @@ import type {
   DesignItem,
   PurchaseRecord,
 } from '../data/mockData';
-import { accountApi, ApiError, authApi, sessionToken } from '../lib/api-client';
+import { accountApi, ApiError, authApi, marketplaceApi, sessionToken } from '../lib/api-client';
 import { normalizeAssetUrl } from '../lib/marketplace-mappers';
 import type { ApiPurchase, ApiUser, AuthResult } from '../types/account';
 import type { BuyerBillingProfile } from '../types/account';
+import type { SiteConfiguration } from '../types/marketplace';
 
 export interface ToastMessage {
   id: string;
@@ -39,6 +40,7 @@ export interface UserProfile {
 }
 
 interface AppContextType {
+  siteConfiguration: SiteConfiguration;
   user: UserProfile;
   designs: DesignItem[];
   collections: CollectionItem[];
@@ -62,6 +64,20 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const defaultSiteConfiguration: SiteConfiguration = {
+  branding: {
+    name: 'Textile Design Hub',
+    tagline: 'Digital Textile Marketplace',
+    logoUrl: null,
+    faviconUrl: null,
+  },
+  seo: {
+    title: 'Textile Design Hub - Premium Machine Embroidery & Textile Design Marketplace',
+    description: 'Discover, buy and sell premium machine embroidery designs, saree borders, bridal motifs, and multi-format stitch files.',
+    keywords: 'textile designs, embroidery designs, machine embroidery, saree designs, stitch files',
+  },
+};
 
 const emptyUser: UserProfile = {
   id: '', name: '', email: '', phone: '', countryCode: '+91', avatar: '', role: 'buyer',
@@ -109,6 +125,7 @@ const mapPurchase = (purchase: ApiPurchase): PurchaseRecord => ({
 });
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [siteConfiguration, setSiteConfiguration] = useState(defaultSiteConfiguration);
   const [user, setUser] = useState<UserProfile>(emptyUser);
   const [authReady, setAuthReady] = useState(false);
   const designs: DesignItem[] = [];
@@ -159,6 +176,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => { active = false; window.removeEventListener('designhub:unauthorized', unauthorized); };
   }, [loadAccountCollections]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    marketplaceApi.siteConfiguration(controller.signal)
+      .then((response) => setSiteConfiguration(response.data))
+      .catch(() => { /* Keep safe defaults when branding cannot be loaded. */ });
+    return () => controller.abort();
+  }, []);
+
   const toggleSaveDesign = async (id: string) => {
     const exists = savedDesignIds.includes(id);
     try {
@@ -192,7 +217,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   return <AppContext.Provider value={{
-    user, designs, collections, creators, savedDesignIds, purchases, toasts, authReady,
+    siteConfiguration, user, designs, collections, creators, savedDesignIds, purchases, toasts, authReady,
     showToast, removeToast, toggleSaveDesign, isSaved: (id) => savedDesignIds.includes(id),
     isPurchased: (id) => purchases.some((purchase) => purchase.itemId === id), updateUserProfile,
     establishSession, refreshUser, refreshAccountData: loadAccountCollections, logout, searchQuery, setSearchQuery,

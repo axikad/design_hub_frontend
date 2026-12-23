@@ -6,6 +6,7 @@ import type {
   ApiImageSearchData,
   BrowseFilters,
   ContactUsData,
+  SiteConfiguration,
   MachineScreenExtractionResponse,
   PaginatedEnvelope,
 } from '../types/marketplace';
@@ -174,6 +175,8 @@ const authenticatedBlob = async (path: string): Promise<Blob> => {
 };
 
 export const marketplaceApi = {
+  siteConfiguration: (signal?: AbortSignal) =>
+    apiGet<ApiEnvelope<SiteConfiguration>>('site-configuration', undefined, signal),
   contactUs: (signal?: AbortSignal) =>
     apiGet<ApiEnvelope<ContactUsData>>('contact-us', undefined, signal),
   home: (signal?: AbortSignal) => apiGet<ApiEnvelope<ApiHomeData>>('home', {

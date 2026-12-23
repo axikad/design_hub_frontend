@@ -217,6 +217,20 @@ export interface ApiEnvelope<T> {
   data: T;
 }
 
+export interface SiteConfiguration {
+  branding: {
+    name: string;
+    tagline: string;
+    logoUrl: string | null;
+    faviconUrl: string | null;
+  };
+  seo: {
+    title: string;
+    description: string;
+    keywords: string;
+  };
+}
+
 export interface ContactAction {
   enabled: boolean;
   value: string | null;
