@@ -43,6 +43,7 @@ const ContactPage = page(() => import('./pages/ContactPage'), 'ContactPage');
 const NotFoundPage = page(() => import('./pages/legal/LegalPages'), 'NotFoundPage');
 
 const routeTitles: Record<string, string> = {
+  '/home': 'Home',
   '/explore': 'Explore designs',
   '/collections': 'Design folders',
   '/catalogs': 'Catalogs',
@@ -94,7 +95,8 @@ const RouteEffects = () => {
       removeMeta('property', 'og:image');
       removeMeta('name', 'twitter:image');
     }
-    setLink('canonical', `${window.location.origin}${pathname}`);
+    const canonicalPath = pathname === '/explore' ? '/' : pathname;
+    setLink('canonical', `${window.location.origin}${canonicalPath}`);
     if (branding.faviconUrl) setLink('icon', branding.faviconUrl);
     setStructuredData('website-structured-data', {
       '@context': 'https://schema.org',
@@ -181,7 +183,8 @@ export default function App() {
             <Suspense fallback={<PageLoading />}>
             <Routes>
               {/* Public Discovery Routes */}
-              <Route path="/" element={<HomePage />} />
+              <Route path="/" element={<ExplorePage />} />
+              <Route path="/home" element={<HomePage />} />
               <Route path="/explore" element={<ExplorePage />} />
               <Route path="/design/:id" element={<DesignDetailsPage />} />
               <Route path="/collections" element={<CollectionsPage />} />
