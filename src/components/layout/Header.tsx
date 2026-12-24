@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { useTheme } from '../../context/ThemeContext';
 
 export const Header: React.FC = () => {
-  const { siteConfiguration, user, savedDesignIds, purchases, logout, searchQuery, setSearchQuery } = useApp();
+  const { siteConfiguration, brandingReady, user, savedDesignIds, purchases, logout, searchQuery, setSearchQuery } = useApp();
   const { branding } = siteConfiguration;
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,7 +56,7 @@ export const Header: React.FC = () => {
     <>
       <header className="sticky top-0 z-40 border-b border-stone-200/90 bg-[#FAF8F5]/95 backdrop-blur-lg dark:border-stone-800 dark:bg-stone-950/95">
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-4">
+          <Link to="/" className={`flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-4 ${brandingReady ? '' : 'invisible'}`}>
             {branding.logoUrl ? (
               <img src={branding.logoUrl} alt="" className="h-9 w-9 rounded-lg object-contain" />
             ) : (

@@ -5,14 +5,14 @@ import { useApp } from '../../context/AppContext';
 const linkClass = 'text-sm text-stone-400 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300';
 
 export const Footer: React.FC = () => {
-  const { siteConfiguration } = useApp();
+  const { siteConfiguration, brandingReady } = useApp();
   const { branding, seo } = siteConfiguration;
 
   return (
   <footer className="border-t border-stone-800 bg-stone-950 pb-20 text-stone-300 lg:pb-0">
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
       <div>
-        <Link to="/" className="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+        <Link to="/" className={`inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${brandingReady ? '' : 'invisible'}`}>
           {branding.logoUrl ? (
             <img src={branding.logoUrl} alt="" className="h-9 w-9 rounded-lg object-contain" />
           ) : (

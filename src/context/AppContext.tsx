@@ -41,6 +41,7 @@ export interface UserProfile {
 
 interface AppContextType {
   siteConfiguration: SiteConfiguration;
+  brandingReady: boolean;
   user: UserProfile;
   designs: DesignItem[];
   collections: CollectionItem[];
@@ -125,7 +126,8 @@ const mapPurchase = (purchase: ApiPurchase): PurchaseRecord => ({
 });
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [siteConfiguration, setSiteConfiguration] = useState(defaultSiteConfiguration);
+  const [loadedSiteConfiguration, setLoadedSiteConfiguration] = useState<SiteConfiguration | null>(null);
+  const siteConfiguration = loadedSiteConfiguration ?? defaultSiteConfiguration;
   const [user, setUser] = useState<UserProfile>(emptyUser);
   const [authReady, setAuthReady] = useState(false);
   const designs: DesignItem[] = [];
@@ -179,8 +181,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     const controller = new AbortController();
     marketplaceApi.siteConfiguration(controller.signal)
-      .then((response) => setSiteConfiguration(response.data))
-      .catch(() => { /* Keep safe defaults when branding cannot be loaded. */ });
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setLoadedSiteConfiguration(response?.data ?? defaultSiteConfiguration);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoadedSiteConfiguration(defaultSiteConfiguration);
+        }
+      });
     return () => controller.abort();
   }, []);
 
@@ -217,7 +227,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   return <AppContext.Provider value={{
-    siteConfiguration, user, designs, collections, creators, savedDesignIds, purchases, toasts, authReady,
+    siteConfiguration, brandingReady: loadedSiteConfiguration !== null,
+    user, designs, collections, creators, savedDesignIds, purchases, toasts, authReady,
     showToast, removeToast, toggleSaveDesign, isSaved: (id) => savedDesignIds.includes(id),
     isPurchased: (id) => purchases.some((purchase) => purchase.itemId === id), updateUserProfile,
     establishSession, refreshUser, refreshAccountData: loadAccountCollections, logout, searchQuery, setSearchQuery,
