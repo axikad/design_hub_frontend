@@ -23,6 +23,7 @@ RewriteEngine On
 # Android App Links and iOS Universal Links must be served as JSON without a redirect.
 <IfModule mod_mime.c>
     AddType application/json .json
+    AddType application/manifest+json .webmanifest
 </IfModule>
 <Files "apple-app-site-association">
     ForceType application/json
